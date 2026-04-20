@@ -1,0 +1,68 @@
+﻿@model EduSystem.Models.ViewModels.TestIslashVM
+@{
+    ViewData["Title"] = Model.Test.Nomi; Layout = "_StudentLayout";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <!-- Timer -->
+        <div class="card mb-4" style="background:linear-gradient(135deg,#1565C0,#5E35B1)">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><div class="text-white fw-800" style="font-size:1rem">@Model.Test.Nomi</div><div style="color:rgba(255,255,255,0.7);font-size:0.85rem">@Model.Test.Fan?.Nomi</div></div>
+                <div class="text-center">
+                    <div id="timer" class="text-white fw-900" style="font-size:2rem;font-family:'Nunito',sans-serif">@($"{Model.Test.VaqtDaqiqa:D2}:00")</div>
+                    <div style="color:rgba(255,255,255,0.7);font-size:0.75rem">Qolgan vaqt</div>
+                </div>
+                <div class="text-white text-end">
+                    <div class="fw-800" style="font-size:1.2rem">@Model.Savollar.Count</div>
+                    <div style="font-size:0.75rem;opacity:0.7">Savol</div>
+                </div>
+            </div>
+        </div>
+
+        <form asp-area="Student" asp-controller="Testlar" asp-action="Topshirish" method="post" id="testForm">
+            <input type="hidden" name="testId" value="@Model.Test.Id">
+            @for (int i = 0; i < Model.Savollar.Count; i++)
+            {
+                var savol = Model.Savollar[i];
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#1565C0,#5E35B1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.85rem;flex-shrink:0">@(i + 1)</div>
+                            <p class="fw-600 mb-0" style="font-size:0.95rem">@savol.Savol</p>
+                        </div>
+                        <div class="d-flex flex-column gap-2 ms-5">
+                            @foreach (var javob in savol.Javoblar)
+                            {
+                                <label class="d-flex align-items-center gap-2 p-3 rounded-3 border" style="cursor:pointer;transition:all 0.2s" onmouseover="this.style.background='#F8FAFC'" onmouseout="this.style.background=''">
+                                    <input type="radio" name="javoblar[@savol.Id]" value="@javob.Id" class="form-check-input" style="width:18px;height:18px" onchange="markAnswered(@(i+1))">
+                                    <span style="font-size:0.875rem">@javob.Javob</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Testni tugatmoqchimisiz?')">
+                    <i class="fas fa-check me-2"></i>Testni Yakunlash
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        let totalSeconds = @Model.Test.VaqtDaqiqa * 60;
+        const timerEl = document.getElementById('timer');
+        const interval = setInterval(() => {
+            totalSeconds--;
+            const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const s = (totalSeconds % 60).toString().padStart(2, '0');
+            timerEl.textContent = `${m}:${s}`;
+            if (totalSeconds <= 300) timerEl.style.color = '#FF6F00';
+            if (totalSeconds <= 60) timerEl.style.color = '#C62828';
+            if (totalSeconds <= 0) { clearInterval(interval); document.getElementById('testForm').submit(); }
+        }, 1000);
+        function markAnswered(n) { console.log('Javob berildi:', n); }
+    </script>
+}

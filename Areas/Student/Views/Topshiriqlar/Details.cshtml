@@ -1,0 +1,86 @@
+﻿@model EduSystem.Models.Entities.Topshiriq
+@{
+    ViewData["Title"] = Model.Sarlavha; var javob = Model.Javoblar.FirstOrDefault();
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div><h4 class="mb-1">@Model.Sarlavha</h4><p class="text-muted mb-0">@Model.Fan?.Nomi</p></div>
+            <a asp-area="Student" asp-controller="Topshiriqlar" asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Orqaga</a>
+        </div>
+
+        @if (javob?.Tekshirilgan == true)
+        {
+            <div class="card mb-4" style="border-left:4px solid #2E7D32">
+                <div class="card-body">
+                    <h6 class="fw-700 mb-3"><i class="fas fa-check-circle text-success me-2"></i>Natija</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <div class="fw-900 text-success" style="font-size:2.5rem">@javob.Ball</div>
+                            <div class="text-muted">Ball (@Model.MaxBall dan)</div>
+                        </div>
+                        <div class="col-md-8">
+                            <p class="text-muted mb-0"><strong>O'qituvchi fikri:</strong> @(javob.OqituvchiFikri ?? "Izoh yo'q")</p>
+                            @if (javob.PlagiatFoizi > 0)
+                            {
+                                <div class="mt-2">
+                                    <span class="badge @(javob.PlagiatFoizi > 50 ? "bg-danger" : "bg-success")" style="border-radius:50px">
+                                        Plagiat: @javob.PlagiatFoizi%
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card mb-4">
+            <div class="card-header"><i class="fas fa-info-circle me-2 text-primary"></i>Topshiriq Ma'lumotlari</div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Deadline:</span>
+                    <span class="fw-600">@Model.Deadline.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Maksimal ball:</span>
+                    <span class="fw-600">@Model.MaxBall</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Tavsif))
+                {
+                    <div class="p-3" style="background:#F8FAFC;border-radius:12px;line-height:1.8">@Model.Tavsif</div>
+                }
+            </div>
+        </div>
+
+        @if (javob == null && DateTime.Now <= Model.Deadline)
+        {
+            <div class="card">
+                <div class="card-header"><i class="fas fa-upload me-2 text-primary"></i>Topshiriqni Yuborish</div>
+                <div class="card-body">
+                    <form asp-area="Student" asp-controller="Topshiriqlar" asp-action="Topshirish" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="TopshiriqId" value="@Model.Id">
+                        <div class="mb-3">
+                            <label class="form-label">Fayl Yuklash</label>
+                            <input type="file" name="Fayl" class="form-control" accept=".pdf,.doc,.docx,.zip,.py,.js,.cs,.java">
+                            <div class="form-text">PDF, DOC, ZIP, kod fayllari qabul qilinadi</div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Izoh (ixtiyoriy)</label>
+                            <textarea name="Izoh" class="form-control" rows="3" placeholder="Qo'shimcha izoh..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4"><i class="fas fa-paper-plane me-2"></i>Topshirish</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (javob != null && !javob.Tekshirilgan)
+        {
+            <div class="alert alert-info"><i class="fas fa-clock me-2"></i>Topshiriq yuborildi. O'qituvchi tekshirishini kuting.</div>
+        }
+        else if (DateTime.Now > Model.Deadline && javob == null)
+        {
+            <div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i>Topshiriq muddati o'tdi.</div>
+        }
+    </div>
+</div>

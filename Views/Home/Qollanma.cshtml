@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Online Qo'llanma";
+}
+<section style="background:linear-gradient(135deg,#1565C0,#0D47A1);padding:4rem 0" class="mb-5">
+    <div class="container text-center text-white">
+        <h1 class="fw-900 mb-2">Online Qo'llanma</h1>
+        <p style="opacity:0.85">Tizimdan qanday foydalanishni o'rganing</p>
+    </div>
+</section>
+<div class="container-xxl pb-5">
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-8">
+                <h4 class="fw-800 mb-4">Video Qo'llanmalar</h4>
+                <div class="row g-4 mb-5">
+                    @foreach (var v in new[]{
+                    ("Tizimga kirish va parol tiklash","10 daqiqa","fa-sign-in-alt"),
+                    ("Testni qanday topshirish kerak","8 daqiqa","fa-clipboard-list"),
+                    ("Face ID ni sozlash","5 daqiqa","fa-id-card"),
+                    ("Dars materiallarini ko'rish","6 daqiqa","fa-file-alt"),
+                    ("Topshiriq yuklash","7 daqiqa","fa-upload"),
+                    ("Chat va muloqot","4 daqiqa","fa-comments")
+                    })
+                    {
+                        <div class="col-md-6">
+                            <div class="card" style="transition:all 0.2s;cursor:pointer" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                                <div style="height:120px;background:linear-gradient(135deg,#1565C0,#5E35B1);display:flex;align-items:center;justify-content:center;position:relative">
+                                    <i class="fas @v.Item3 text-white" style="font-size:2.5rem;opacity:0.8"></i>
+                                    <div style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.6);color:#fff;font-size:0.75rem;padding:3px 10px;border-radius:50px">
+                                        <i class="fas fa-clock me-1"></i>@v.Item2
+                                    </div>
+                                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+                                        <div style="width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center">
+                                            <i class="fas fa-play text-primary" style="font-size:1.2rem;margin-left:3px"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body py-2 px-3">
+                                    <div class="fw-600" style="font-size:0.875rem">@v.Item1</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <h4 class="fw-800 mb-4">Tez-tez Beriladigan Savollar</h4>
+                <div class="accordion" id="faqAcc">
+                    @{
+                        var faqs = new[]{
+                    ("Parolimni unutdim, nima qilaman?","Login sahifasidagi 'Parolni unutdim' tugmasini bosing. Email manzilingizga tiklash kodi yuboriladi."),
+                    ("Face ID nima va qanday sozlanadi?","Face ID — yuz tanib olish texnologiyasi. Test boshlashda kamera avtomatik ochiladi va yuzingizni ma'lumotlar bazasidagi rasm bilan solishtiradi."),
+                    ("Testda internet uzilsa nima bo'ladi?","Tizim so'nggi holatingizni saqlab qoladi. Qayta ulanib, testni davom ettiring."),
+                    ("Topshiriqni muddatidan keyin topshirsa bo'ladimi?","Yo'q, muddati o'tgandan keyin topshiriq avtomatik yopiladi."),
+                    ("Chat xabarlarim saqlanadimi?","Ha, barcha xabarlar saqlanadi va o'qituvchi bilan tarixni ko'rishingiz mumkin."),
+                    ("Baholarni PDF qilib yuklab olish mumkinmi?","Ha, baholar bo'limida 'Export' tugmasi orqali PDF va Excel formatida yuklab olishingiz mumkin.")
+                    };
+                    }
+                    @for (int i = 0; i < faqs.Length; i++)
+                    {
+                        <div class="accordion-item mb-2" style="border:1px solid #E8EDF2;border-radius:12px!important;overflow:hidden">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button @(i==0?"":"collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#faq@i" style="font-weight:600;font-size:0.9rem;border-radius:12px!important">
+                                    @faqs[i].Item1
+                                </button>
+                            </h2>
+                            <div id="faq@i" class="accordion-collapse collapse @(i==0?"show":"")" data-bs-parent="#faqAcc">
+                                <div class="accordion-body text-muted" style="font-size:0.875rem">@faqs[i].Item2</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card p-4 mb-4" style="background:linear-gradient(135deg,#1565C0,#5E35B1);color:#fff">
+                    <h5 class="fw-800 mb-3"><i class="fas fa-download me-2"></i>PDF Qo'llanma</h5>
+                    <p style="opacity:0.85;font-size:0.875rem">Tizimdan foydalanish bo'yicha to'liq qo'llanmani yuklab oling</p>
+                    <a href="#" class="btn mt-2" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:10px;font-weight:600">
+                        <i class="fas fa-file-pdf me-2"></i>Yuklab Olish
+                    </a>
+                </div>
+                <div class="card p-4">
+                    <h6 class="fw-800 mb-3">Tizim Talablari</h6>
+                    @foreach (var r in new[] { ("fa-globe", "Brauzer", "Chrome 90+ yoki Firefox 88+"), ("fa-camera", "Kamera", "HD veb-kamera (Face ID uchun)"), ("fa-wifi", "Internet", "5 Mbps va undan yuqori"), ("fa-desktop", "Ekran", "1280x720 va undan yuqori") })
+                    {
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:36px;height:36px;border-radius:8px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;color:#1565C0;flex-shrink:0">
+                                <i class="fas @r.Item1"></i>
+                            </div>
+                            <div><div class="fw-600" style="font-size:0.85rem">@r.Item2</div><div class="text-muted" style="font-size:0.78rem">@r.Item3</div></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

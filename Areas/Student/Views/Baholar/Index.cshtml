@@ -1,0 +1,174 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Baho>
+@{
+    ViewData["Title"] = "Baholarim";
+    var fanlar = Model.GroupBy(b => b.Fan != null ? b.Fan.Nomi : "Boshqa").ToList();
+}
+
+<div class="mb-4">
+    <h4 class="mb-1">Baholarim</h4>
+    <p class="text-muted mb-0">Barcha fanlar bo'yicha baholar</p>
+</div>
+
+@if (Model.Any())
+{
+    var ort = Model.Any() ? Math.Round(Model.Average(b => b.MaxBall > 0 ? (double)b.Ball / b.MaxBall * 100 : 0), 1) : 0;
+    var aDonaCount = Model.Count(b => b.MaxBall > 0 && (double)b.Ball / b.MaxBall * 100 >= 86);
+    var yomonCount = Model.Count(b => b.MaxBall > 0 && (double)b.Ball / b.MaxBall * 100 < 56);
+
+    string ortColor;
+    if (ort >= 86) { ortColor = "#2E7D32"; }
+    else if (ort >= 71) { ortColor = "#1565C0"; }
+    else if (ort >= 56) { ortColor = "#E65100"; }
+    else { ortColor = "#C62828"; }
+
+    <!-- Umumiy statistika -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fw-900 text-primary" style="font-size:2rem">@Model.Count()</div>
+                <small class="text-muted">Jami baholar</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fw-900" style="font-size:2rem;color:@ortColor">@ort%</div>
+                <small class="text-muted">O'rtacha foiz</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fw-900 text-success" style="font-size:2rem">@aDonaCount</div>
+                <small class="text-muted">A'lo (86%+)</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center p-3">
+                <div class="fw-900 text-danger" style="font-size:2rem">@yomonCount</div>
+                <small class="text-muted">Qoniqarsiz</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-chart-bar me-2 text-primary"></i>Fanlar Bo'yicha O'rtacha Ball</div>
+        <div class="card-body"><canvas id="bahoChart" height="80"></canvas></div>
+    </div>
+
+    <!-- Fanlar bo'yicha -->
+    @foreach (var fanGuruh in fanlar)
+    {
+        var fanOrt = Math.Round(fanGuruh.Average(b => b.MaxBall > 0 ? (double)b.Ball / b.MaxBall * 100 : 0), 1);
+
+        string fanOrtBg;
+        string fanOrtColor;
+        if (fanOrt >= 86) { fanOrtBg = "#ECFDF5"; fanOrtColor = "#065F46"; }
+        else if (fanOrt >= 71) { fanOrtBg = "#EFF6FF"; fanOrtColor = "#1565C0"; }
+        else if (fanOrt >= 56) { fanOrtBg = "#FFF7ED"; fanOrtColor = "#92400E"; }
+        else { fanOrtBg = "#FEF2F2"; fanOrtColor = "#991B1B"; }
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-700">
+                    <i class="fas fa-book-open me-2 text-primary"></i>@fanGuruh.Key
+                </span>
+                <span class="badge" style="border-radius:50px;padding:5px 14px;font-size:0.8rem;background:@fanOrtBg;color:@fanOrtColor">
+                    O'rtacha: @fanOrt%
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Turi</th>
+                                <th>Ball</th>
+                                <th>Foiz</th>
+                                <th>Sana</th>
+                                <th>Izoh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in fanGuruh)
+                            {
+                                var foiz = b.MaxBall > 0 ? Math.Round((double)b.Ball / b.MaxBall * 100) : 0;
+
+                                string ballColor;
+                                if (foiz >= 86) { ballColor = "#2E7D32"; }
+                                else if (foiz >= 71) { ballColor = "#1565C0"; }
+                                else if (foiz >= 56) { ballColor = "#E65100"; }
+                                else { ballColor = "#C62828"; }
+
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark" style="border-radius:50px;font-size:0.75rem">
+                                            @b.Turi
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-700" style="color:@ballColor">
+                                            @b.Ball / @b.MaxBall
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress" style="width:70px;height:8px;border-radius:4px">
+                                                <div class="progress-bar" style="width:@foiz%;background:@ballColor"></div>
+                                            </div>
+                                            <small>@foiz%</small>
+                                        </div>
+                                    </td>
+                                    <td><small class="text-muted">@b.Sana.ToString("dd.MM.yyyy")</small></td>
+                                    <td><small class="text-muted">@(b.Izoh ?? "—")</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-star text-muted mb-3" style="font-size:3rem;opacity:0.3"></i>
+            <h5 class="text-muted">Hali baho qo'yilmagan</h5>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+    var labels = [@Html.Raw(string.Join(",", Model.GroupBy(b => b.Fan != null ? b.Fan.Nomi : "Boshqa").Select(g => "'" + g.Key.Replace("'", "\\'") + "'")))];
+    var data = [@Html.Raw(string.Join(",", Model.GroupBy(b => b.Fan != null ? b.Fan.Nomi : "Boshqa").Select(g => Math.Round(g.Average(b => b.MaxBall > 0 ? (double)b.Ball / b.MaxBall * 100 : 0), 1))))];
+    if (labels.length > 0 && document.getElementById('bahoChart')) {
+        new Chart(document.getElementById('bahoChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "O'rtacha foiz",
+                    data: data,
+                    backgroundColor: data.map(function(v) {
+                        return v >= 86 ? 'rgba(46,125,50,0.8)'
+                             : v >= 71 ? 'rgba(21,101,192,0.8)'
+                             : v >= 56 ? 'rgba(230,81,0,0.8)'
+                             : 'rgba(198,40,40,0.8)';
+                    }),
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { max: 100, beginAtZero: true, grid: { color: '#F0F4F8' } }
+                }
+            }
+        });
+    }
+</script>
+}

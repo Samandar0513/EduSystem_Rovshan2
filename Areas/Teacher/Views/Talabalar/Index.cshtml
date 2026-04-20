@@ -1,0 +1,49 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.ApplicationUser>
+@{
+    ViewData["Title"] = "Talabalar";
+}
+<div class="mb-4">
+    <h4 class="mb-1">Talabalar Ro'yxati</h4>
+    <p class="text-muted mb-0">Fan bo'yicha talabalar</p>
+</div>
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <select name="fanId" class="form-select form-select-sm" style="max-width:250px" onchange="this.form.submit()">
+                <option value="">Fan tanlang</option>
+                @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                {
+                    <option value="@f.Id" selected="@(ViewBag.FanId?.ToString() == f.Id.ToString())">@f.Nomi</option>
+                }
+            </select>
+        </form>
+    </div>
+</div>
+<div class="row g-3">
+    @foreach (var u in Model)
+    {
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card text-center p-3">
+                @if (!string.IsNullOrEmpty(u.RasmUrl))
+                {
+                    <img src="@u.RasmUrl" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 10px">
+                }
+                else
+                {
+                    <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:1.3rem;margin:0 auto 10px">
+                        @u.FullName.FirstOrDefault()
+                    </div>
+                }
+                <div class="fw-700 mb-0">@u.FullName</div>
+                <div class="text-muted small mb-2">@u.Guruh?.Nomi</div>
+                <a asp-area="Teacher" asp-controller="Talabalar" asp-action="Profil" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye me-1"></i>Profil
+                </a>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12"><div class="card text-center py-5"><i class="fas fa-users text-muted mb-3" style="font-size:3rem;opacity:0.3"></i><h5 class="text-muted">Talabalar yo'q. Fan tanlang.</h5></div></div>
+    }
+</div>

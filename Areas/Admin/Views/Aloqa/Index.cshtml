@@ -1,0 +1,67 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.AloqaXabar>
+@{
+    ViewData["Title"] = "Aloqa Xabarlari";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Aloqa Xabarlari</h4>
+        <p class="text-muted mb-0">@Model.Count(x => !x.OqilganMi) ta o'qilmagan xabar</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Yuboruvchi</th><th>Email</th><th>Xabar</th><th>Holat</th><th>Vaqt</th><th>Amallar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var x in Model.Where(x => !x.SpamMi))
+                    {
+                        <tr style="@(!x.OqilganMi ? "background:#FFFBF0" : "")">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">
+                                        @x.Ism.FirstOrDefault()
+                                    </div>
+                                    <span class="fw-600" style="font-size:0.875rem">@x.Ism</span>
+                                    @if (!x.OqilganMi)
+                                    {
+                                        <span class="badge bg-warning text-dark" style="border-radius:50px;font-size:0.65rem">Yangi</span>
+                                    }
+                                </div>
+                            </td>
+                            <td><small class="text-muted">@x.Email</small></td>
+                            <td><small>@(x.Xabar.Length > 50 ? x.Xabar[..50] + "..." : x.Xabar)</small></td>
+                            <td>
+                                @if (x.OqilganMi)
+                                {
+                                    <span class="badge" style="background:#ECFDF5;color:#065F46;border-radius:50px;padding:4px 10px;font-size:0.75rem">O'qilgan</span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#FEF9C3;color:#713F12;border-radius:50px;padding:4px 10px;font-size:0.75rem">O'qilmagan</span>
+                                }
+                            </td>
+                            <td><small class="text-muted">@x.YuborilganVaqt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-area="Admin" asp-controller="Aloqa" asp-action="Details" asp-route-id="@x.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form asp-area="Admin" asp-controller="Aloqa" asp-action="Spam" asp-route-id="@x.Id" method="post">
+                                        <button class="btn btn-sm btn-outline-warning" title="Spam"><i class="fas fa-ban"></i></button>
+                                    </form>
+                                    <form asp-area="Admin" asp-controller="Aloqa" asp-action="Delete" asp-route-id="@x.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

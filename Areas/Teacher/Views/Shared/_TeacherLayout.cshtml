@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - O'qituvchi Panel | EduSystem</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary:#1565C0;--accent:#00ACC1;--sidebar-bg:#0D1B2A;
+            --sidebar-w:260px;--topbar-h:65px;--card-shadow:0 4px 20px rgba(0,0,0,0.08);
+            --gradient:linear-gradient(135deg,#1565C0,#0D47A1);
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Rubik',sans-serif;background:#F0F4F8;color:#2d3748;display:flex;min-height:100vh}
+        h1,h2,h3,h4,h5,h6{font-family:'Nunito',sans-serif;font-weight:800}
+        .sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);position:fixed;top:0;left:0;height:100vh;z-index:1000;display:flex;flex-direction:column;transition:all 0.3s;overflow:hidden}
+        .sidebar.collapsed{width:70px}
+        .sidebar-brand{padding:18px 20px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,0.06);flex-shrink:0}
+        .brand-icon{width:40px;height:40px;background:linear-gradient(135deg,#00ACC1,#1565C0);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;flex-shrink:0}
+        .brand-text h6{color:#fff;margin:0;font-size:0.9rem}.brand-text small{color:rgba(255,255,255,0.4);font-size:0.7rem}
+        .sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+        .sidebar-nav::-webkit-scrollbar{width:3px}.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:2px}
+        .nav-sec{font-size:0.65rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:12px 20px 5px;font-weight:700;white-space:nowrap;overflow:hidden}
+        .sidebar.collapsed .nav-sec{visibility:hidden}
+        .nav-lnk{display:flex;align-items:center;gap:14px;padding:10px 20px;color:rgba(255,255,255,0.65);text-decoration:none;font-weight:500;font-size:0.875rem;transition:all 0.2s;white-space:nowrap}
+        .nav-lnk:hover{background:rgba(255,255,255,0.08);color:#fff}
+        .nav-lnk.active{background:linear-gradient(90deg,rgba(0,172,193,0.25),transparent);color:#fff;border-left:3px solid var(--accent)}
+        .nav-lnk i{width:20px;text-align:center;font-size:0.95rem;flex-shrink:0}
+        .sidebar.collapsed .nav-lnk span{display:none}
+        .sidebar-footer{padding:14px 20px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:12px;flex-shrink:0}
+        .user-av{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00ACC1,#1565C0);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
+        .user-nm{color:#fff;font-size:0.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .user-rl{color:rgba(255,255,255,0.4);font-size:0.7rem}
+        .main-wrap{margin-left:var(--sidebar-w);flex:1;min-width:0;transition:margin-left 0.3s}
+        .main-wrap.expanded{margin-left:70px}
+        .topbar{height:var(--topbar-h);background:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,0.06);position:sticky;top:0;z-index:100}
+        .topbar-left{display:flex;align-items:center;gap:16px}
+        .toggle-btn{width:36px;height:36px;border:none;background:#F0F4F8;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#666;transition:all 0.2s}
+        .toggle-btn:hover{background:var(--accent);color:#fff}
+        .topbar-right{display:flex;align-items:center;gap:10px}
+        .top-icon-btn{width:36px;height:36px;border-radius:8px;background:#F0F4F8;border:none;display:flex;align-items:center;justify-content:center;color:#555;cursor:pointer;transition:all 0.2s}
+        .top-icon-btn:hover{background:var(--primary);color:#fff}
+        .main-content{padding:24px}
+        .card{border:none;border-radius:16px;box-shadow:var(--card-shadow);overflow:hidden}
+        .card-header{background:#fff;border-bottom:1px solid #F0F4F8;padding:16px 20px;font-weight:700}
+        .card-body{padding:20px}
+        .stat-card{border-radius:16px;padding:1.5rem;position:relative;overflow:hidden;color:#fff}
+        .stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:rgba(255,255,255,0.12);border-radius:50%}
+        .stat-card .sn{font-size:2rem;font-weight:900;position:relative;z-index:1}
+        .stat-card .sl{opacity:0.8;font-size:0.85rem;position:relative;z-index:1}
+        .table thead th{background:#F8FAFC;font-weight:700;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.5px;color:#64748b;border:none;padding:12px 16px}
+        .table tbody td{padding:12px 16px;vertical-align:middle;border-bottom:1px solid #F0F4F8;border-top:none}
+        .form-control,.form-select{border:2px solid #E8EDF2;border-radius:10px;padding:0.7rem 1rem;font-weight:500;transition:all 0.2s}
+        .form-control:focus,.form-select:focus{border-color:var(--primary);box-shadow:0 0 0 0.2rem rgba(21,101,192,0.1)}
+        .form-label{font-weight:600;font-size:0.875rem;color:#374151;margin-bottom:6px}
+        .btn{border-radius:10px;font-weight:700;padding:0.6rem 1.2rem;font-size:0.875rem}
+        .btn-primary{background:var(--gradient);border:none}
+        .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(21,101,192,0.3)}
+        .btn-outline-primary{border:2px solid var(--primary);color:var(--primary)}
+        .btn-outline-danger{border:2px solid #C62828;color:#C62828}
+        .btn-sm{padding:0.4rem 0.9rem;font-size:0.8rem}
+        .alert{border:none;border-radius:12px}
+        .breadcrumb{background:none;padding:0;margin-bottom:0}
+        .breadcrumb-item{font-size:0.8rem}
+        .breadcrumb-item a{color:var(--primary);text-decoration:none}
+        ::-webkit-scrollbar{width:6px;height:6px}
+        ::-webkit-scrollbar-track{background:#f1f5f9}
+        ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+        @@media(max-width:768px){.sidebar{transform:translateX(-100%)}.main-wrap{margin-left:0!important}}
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            <div class="brand-text"><h6>EduSystem</h6><small>O'qituvchi Panel</small></div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-sec">Asosiy</div>
+            <a asp-area="Teacher" asp-controller="Dashboard" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Dashboard"?"active":"")">
+                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+            </a>
+            <div class="nav-sec">Ta'lim</div>
+            <a asp-area="Teacher" asp-controller="Fanlar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Fanlar"?"active":"")">
+                <i class="fas fa-book-open"></i><span>Fanlarim</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Materiallar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Materiallar"?"active":"")">
+                <i class="fas fa-file-alt"></i><span>Materiallar</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="OnlineDars" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="OnlineDars"?"active":"")">
+                <i class="fas fa-video"></i><span>Online Dars</span>
+            </a>
+            <div class="nav-sec">Baholash</div>
+            <a asp-area="Teacher" asp-controller="Topshiriqlar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Topshiriqlar"?"active":"")">
+                <i class="fas fa-tasks"></i><span>Topshiriqlar</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Testlar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Testlar"?"active":"")">
+                <i class="fas fa-clipboard-list"></i><span>Testlar</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Laboratoriya" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Laboratoriya"?"active":"")">
+                <i class="fas fa-flask"></i><span>Laboratoriya</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Baholash" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Baholash"?"active":"")">
+                <i class="fas fa-star"></i><span>Baholash</span>
+            </a>
+            <div class="nav-sec">Talabalar</div>
+            <a asp-area="Teacher" asp-controller="Davomat" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Davomat"?"active":"")">
+                <i class="fas fa-user-check"></i><span>Davomat</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Talabalar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Talabalar"?"active":"")">
+                <i class="fas fa-users"></i><span>Talabalar</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Chat" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Chat"?"active":"")">
+                <i class="fas fa-comments"></i><span>Chat</span>
+            </a>
+            <a asp-area="Teacher" asp-controller="Elonlar" asp-action="Index" class="nav-lnk @(ViewContext.RouteData.Values["controller"]?.ToString()=="Elonlar"?"active":"")">
+                <i class="fas fa-bullhorn"></i><span>E'lonlar</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-av">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpper())</div>
+            <div><div class="user-nm">@User.Identity?.Name</div><div class="user-rl">O'qituvchi</div></div>
+        </div>
+    </aside>
+
+    <div class="main-wrap" id="mainWrap">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <div>
+                    <div style="font-size:1rem;font-weight:700;color:#1a1a2e">@(ViewData["Title"]??"Dashboard")</div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="#">O'qituvchi</a></li>
+                            <li class="breadcrumb-item active">@(ViewData["Title"]??"Dashboard")</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <a asp-controller="Home" asp-action="Index" class="top-icon-btn" title="Saytga o'tish"><i class="fas fa-external-link-alt"></i></a>
+                <div class="dropdown">
+                    <button class="top-icon-btn dropdown-toggle border-0" data-bs-toggle="dropdown"><i class="fas fa-user-circle" style="font-size:1.3rem"></i></button>
+                    <div class="dropdown-menu dropdown-menu-end" style="border-radius:16px;border:none;box-shadow:0 10px 40px rgba(0,0,0,0.15);padding:8px">
+                        <div class="px-3 py-2"><div class="fw-700" style="font-size:0.9rem">@User.Identity?.Name</div><div class="text-muted" style="font-size:0.75rem">O'qituvchi</div></div>
+                        <hr class="dropdown-divider my-1">
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger" style="border-radius:8px;font-weight:600"><i class="fas fa-sign-out-alt me-2"></i>Chiqish</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <div class="px-4 pt-3">
+            @if (TempData["Muvaffaqiyat"] != null) {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2">
+                    <i class="fas fa-check-circle"></i><div>@TempData["Muvaffaqiyat"]</div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Xato"] != null) {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2">
+                    <i class="fas fa-exclamation-circle"></i><div>@TempData["Xato"]</div>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+            }
+        </div>
+        <main class="main-content">@RenderBody()</main>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let c=false;
+        function toggleSidebar(){c=!c;document.getElementById('sidebar').classList.toggle('collapsed',c);document.getElementById('mainWrap').classList.toggle('expanded',c)}
+        setTimeout(()=>{document.querySelectorAll('.alert').forEach(a=>{setTimeout(()=>bootstrap.Alert.getOrCreateInstance(a).close(),4000)})},100)
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

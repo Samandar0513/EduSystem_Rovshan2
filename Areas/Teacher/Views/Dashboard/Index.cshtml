@@ -1,0 +1,157 @@
+﻿@model EduSystem.Models.ViewModels.TeacherDashboardVM
+@{
+    ViewData["Title"] = "Dashboard";
+}
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1565C0,#1976D2)">
+            <div class="sl">Mening Fanlarim</div>
+            <div class="sn">@Model.OqitayotganFanlar.Count</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#00838F,#00ACC1)">
+            <div class="sl">Jami Talabalar</div>
+            <div class="sn">@Model.JamiTalabalar</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#E65100,#FF6F00)">
+            <div class="sl">Bugungi Darslar</div>
+            <div class="sn">@Model.BugundagiDarslar.Count</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card" style="background:linear-gradient(135deg,#5E35B1,#7E57C2)">
+            <div class="sl">Kutilayotgan Topshiriqlar</div>
+            <div class="sn">@Model.KutilayotganTopshiriqlar.Count</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header"><i class="fas fa-book-open me-2 text-primary"></i>Mening Fanlarim</div>
+            <div class="card-body">
+                @if (Model.OqitayotganFanlar.Any())
+                {
+                    <div class="row g-3">
+                        @foreach (var f in Model.OqitayotganFanlar)
+                        {
+                            <div class="col-md-6">
+                                <div class="p-3 d-flex align-items-center gap-3" style="background:#F8FAFC;border-radius:12px;border:1px solid #E8EDF2;transition:all 0.2s;cursor:pointer" onmouseover="this.style.borderColor='#1565C0'" onmouseout="this.style.borderColor='#E8EDF2'">
+                                    <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1rem;flex-shrink:0">
+                                        @f.Nomi.FirstOrDefault()
+                                    </div>
+                                    <div class="flex-grow-1 min-width-0">
+                                        <div class="fw-700" style="font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@f.Nomi</div>
+                                        <div class="text-muted small">@f.Guruh?.Nomi • @f.Kredit kredit</div>
+                                    </div>
+                                    <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:8px;font-size:0.75rem;white-space:nowrap">@f.Turi</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-book text-muted mb-2" style="font-size:2rem;opacity:0.3"></i>
+                        <p class="text-muted">Sizga fan biriktirilmagan</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-tasks me-2 text-primary"></i>Kutilayotgan Topshiriqlar</span>
+                <a asp-area="Teacher" asp-controller="Topshiriqlar" asp-action="Index" class="btn btn-sm btn-outline-primary">Barchasi</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Topshiriq</th><th>Fan</th><th>Deadline</th><th>Javoblar</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in Model.KutilayotganTopshiriqlar)
+                            {
+                                <tr>
+                                    <td><div class="fw-600" style="font-size:0.875rem">@t.Sarlavha</div></td>
+                                    <td><small class="text-muted">@t.Fan?.Nomi</small></td>
+                                    <td>
+                                        @{
+                                            var kunlar = (t.Deadline - DateTime.Now).Days;
+                                        }
+                                        <span class="badge" style="border-radius:50px;padding:4px 10px;font-size:0.75rem;@(kunlar <= 2 ? "background:#FEF2F2;color:#991B1B" : "background:#EFF6FF;color:#1565C0")">
+                                            @(kunlar <= 0 ? "Bugun" : $"{kunlar} kun")
+                                        </span>
+                                    </td>
+                                    <td><span class="text-muted small">@t.Javoblar.Count ta</span></td>
+                                </tr>
+                            }
+                            @if (!Model.KutilayotganTopshiriqlar.Any())
+                            {
+                                <tr><td colspan="4" class="text-center py-4 text-muted">Topshiriqlar yo'q</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header"><i class="fas fa-video me-2 text-primary"></i>Bugungi Darslar</div>
+            <div class="card-body">
+                @if (Model.BugundagiDarslar.Any())
+                {
+                    @foreach (var d in Model.BugundagiDarslar)
+                    {
+                        <div class="d-flex align-items-center gap-3 mb-3 p-3" style="background:#F8FAFC;border-radius:12px">
+                            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#00ACC1,#1565C0);display:flex;align-items:center;justify-content:center;color:#fff">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <div>
+                                <div class="fw-700" style="font-size:0.85rem">@d.Fan?.Nomi</div>
+                                <div class="text-muted small">@d.BoshlanishVaqti.ToString("HH:mm")</div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(d.ZoomYakiMeetLink))
+                            {
+                                <a href="@d.ZoomYakiMeetLink" target="_blank" class="btn btn-sm btn-primary ms-auto">Kirish</a>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-3">
+                        <i class="fas fa-calendar-check text-muted mb-2" style="font-size:1.5rem;opacity:0.4"></i>
+                        <p class="text-muted small">Bugun dars yo'q</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bullhorn me-2 text-primary"></i>So'nggi E'lonlar</div>
+            <div class="card-body">
+                @foreach (var e in Model.SoʻnggiElonlar)
+                {
+                    <div class="mb-3 pb-3 border-bottom">
+                        <div class="fw-600" style="font-size:0.85rem">@e.Sarlavha</div>
+                        <div class="text-muted small">@e.YaratilganVaqt.ToString("dd.MM.yyyy")</div>
+                    </div>
+                }
+                @if (!Model.SoʻnggiElonlar.Any())
+                {
+                    <p class="text-muted small text-center py-2">E'lonlar yo'q</p>
+                }
+                <a asp-area="Teacher" asp-controller="Elonlar" asp-action="Create" class="btn btn-outline-primary w-100 btn-sm">
+                    <i class="fas fa-plus me-1"></i>Yangi E'lon
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

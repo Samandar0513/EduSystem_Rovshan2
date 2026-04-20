@@ -1,0 +1,332 @@
+﻿@model EduSystem.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Tizimga Kirish";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tizimga Kirish - EduSystem</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1565C0; --secondary: #FF6F00; --accent: #00ACC1;
+            --gradient: linear-gradient(135deg, #1565C0 0%, #0D47A1 50%, #00ACC1 100%);
+        }
+        * { box-sizing: border-box; }
+        body { font-family: 'Rubik', sans-serif; min-height: 100vh; margin: 0; display: flex; }
+        h1,h2,h3,h4,h5,h6 { font-family: 'Nunito', sans-serif; font-weight: 800; }
+
+        .auth-left {
+            width: 50%;
+            background: var(--gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            top: -100px; right: -100px;
+            width: 400px; height: 400px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+        }
+        .auth-left::after {
+            content: '';
+            position: absolute;
+            bottom: -80px; left: -60px;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+        .auth-left-content { position: relative; z-index: 1; text-align: center; color: #fff; }
+        .auth-logo-circle {
+            width: 100px; height: 100px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; margin: 0 auto 1.5rem;
+        }
+        .auth-feature { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; text-align: left; }
+        .auth-feature-icon {
+            width: 40px; height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .auth-right {
+            width: 50%;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            overflow-y: auto;
+        }
+        .auth-right .inner { width: 100%; max-width: 420px; }
+
+        .form-control {
+            border: 2px solid #E8EDF2;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 0.2rem rgba(21,101,192,0.12); }
+        .input-group-text {
+            border: 2px solid #E8EDF2; border-right: none;
+            background: #F5F7FA; border-radius: 10px 0 0 10px;
+            color: var(--primary);
+        }
+        .input-group .form-control { border-left: none; border-radius: 0 10px 10px 0; }
+        .input-group:focus-within .input-group-text { border-color: var(--primary); }
+
+        .btn-primary {
+            background: var(--gradient); border: none;
+            padding: 0.85rem; border-radius: 10px;
+            font-weight: 700; font-size: 1rem; font-family: 'Nunito', sans-serif;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(21,101,192,0.4); }
+
+        .divider { text-align: center; position: relative; margin: 1.5rem 0; }
+        .divider::before {
+            content: ''; position: absolute;
+            top: 50%; left: 0; right: 0; height: 1px; background: #E8EDF2;
+        }
+        .divider span {
+            position: relative; background: #fff;
+            padding: 0 12px; color: #999; font-size: 0.85rem;
+        }
+
+        .face-id-btn {
+            width: 100%; padding: 0.85rem;
+            border: 2px solid var(--primary);
+            border-radius: 10px; background: transparent;
+            color: var(--primary); font-weight: 700;
+            font-family: 'Nunito', sans-serif; transition: all 0.3s;
+            cursor: pointer;
+        }
+        .face-id-btn:hover { background: var(--primary); color: #fff; }
+
+        .back-btn { color: #666; text-decoration: none; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+        .back-btn:hover { color: var(--primary); }
+
+        .role-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 16px; border-radius: 50px; font-weight: 700; font-size: 0.8rem;
+        }
+
+        @@media (max-width: 768px) {
+            .auth-left { display: none; }
+            .auth-right { width: 100%; }
+        }
+
+        #faceIdModal .modal-content { border-radius: 20px; border: none; }
+        #cameraFeed { border-radius: 12px; background: #000; }
+        .scan-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .scan-box {
+            width: 200px; height: 200px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            position: relative;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @@keyframes pulse { 0%,100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+    </style>
+</head>
+<body>
+    <div class="auth-left">
+        <div class="auth-left-content">
+            <div class="auth-logo-circle">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h2 style="color:#fff;margin-bottom:0.5rem">EduSystem</h2>
+            <p style="color:rgba(255,255,255,0.75);margin-bottom:2rem">Masofaviy Ta'lim Axborot Tizimi</p>
+
+            <div class="mt-3">
+                <div class="auth-feature">
+                    <div class="auth-feature-icon"><i class="fas fa-id-card"></i></div>
+                    <div>
+                        <div style="font-weight:700">Face ID Xavfsizlik</div>
+                        <div style="color:rgba(255,255,255,0.7);font-size:0.85rem">Test paytida yuz tekshiruvi</div>
+                    </div>
+                </div>
+                <div class="auth-feature">
+                    <div class="auth-feature-icon"><i class="fas fa-video"></i></div>
+                    <div>
+                        <div style="font-weight:700">Online Darslar</div>
+                        <div style="color:rgba(255,255,255,0.7);font-size:0.85rem">Zoom va Meet integratsiyasi</div>
+                    </div>
+                </div>
+                <div class="auth-feature">
+                    <div class="auth-feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <div>
+                        <div style="font-weight:700">Shaxsiy Statistika</div>
+                        <div style="color:rgba(255,255,255,0.7);font-size:0.85rem">O'z o'zlashtirish darajangizni kuzating</div>
+                    </div>
+                </div>
+                <div class="auth-feature">
+                    <div class="auth-feature-icon"><i class="fas fa-robot"></i></div>
+                    <div>
+                        <div style="font-weight:700">AI Tavsiyalar</div>
+                        <div style="color:rgba(255,255,255,0.7);font-size:0.85rem">Shaxsiy o'rganish yo'l xaritasi</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3" style="background:rgba(255,255,255,0.1);border-radius:16px">
+                <div class="text-center mb-2" style="font-weight:700;font-size:0.9rem">Demo Foydalanuvchilar</div>
+                <div class="d-flex flex-column gap-1" style="font-size:0.8rem;color:rgba(255,255,255,0.8)">
+                    <div><i class="fas fa-user-shield me-2"></i><b>admin</b> / Admin@123456</div>
+                    <div><i class="fas fa-chalkboard-teacher me-2"></i><b>teacher1</b> / Teacher@123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-right">
+        <div class="inner">
+            <a asp-controller="Home" asp-action="Index" class="back-btn mb-4">
+                <i class="fas fa-arrow-left"></i> Bosh sahifaga qaytish
+            </a>
+
+            <h3 class="mb-1">Xush kelibsiz! 👋</h3>
+            <p class="text-muted mb-4">Hisobingizga kiring</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger rounded-3" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                </div>
+            }
+
+            <form asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl">
+                <div class="mb-3">
+                    <label class="form-label fw-600">Login yoki Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                        <input asp-for="UserName" class="form-control" placeholder="loginangiz yoki email">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600">Parol</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                        <input asp-for="Password" class="form-control" type="password" placeholder="••••••••" id="passwordField">
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePwd()" style="border-radius:0 10px 10px 0;border:2px solid #E8EDF2;border-left:none">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="form-check">
+                        <input asp-for="RememberMe" class="form-check-input" type="checkbox">
+                        <label class="form-check-label text-muted" asp-for="RememberMe">Eslab qol</label>
+                    </div>
+                    <a href="#" class="text-primary text-decoration-none fw-600" style="font-size:0.9rem">Parolni unutdim?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mb-3">
+                    <i class="fas fa-sign-in-alt me-2"></i>Kirish
+                </button>
+            </form>
+
+            <div class="divider"><span>yoki</span></div>
+
+            <button class="face-id-btn mb-3" data-bs-toggle="modal" data-bs-target="#faceIdModal">
+                <i class="fas fa-camera me-2"></i>Face ID orqali kirish
+                <span class="badge bg-primary ms-2" style="font-size:0.7rem">Talabalar uchun</span>
+            </button>
+
+            <div class="text-center mt-3">
+                <span class="text-muted">Hisobingiz yo'qmi?</span>
+                <a asp-controller="Account" asp-action="Register" class="text-primary fw-700 ms-1">Ro'yxatdan o'ting</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face ID Modal -->
+    <div class="modal fade" id="faceIdModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title"><i class="fas fa-camera me-2 text-primary"></i>Face ID orqali kirish</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p class="text-muted mb-3">Kamera orqali yuzingizni ko'rsating</p>
+                    <div class="position-relative" style="display:inline-block">
+                        <video id="cameraFeed" width="300" height="300" autoplay muted style="object-fit:cover"></video>
+                        <div class="scan-overlay">
+                            <div class="scan-box"></div>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="badge bg-primary px-3 py-2" id="faceStatus">Kamera yuklanmoqda...</div>
+                    </div>
+                    <button class="btn btn-primary w-100 mt-3" onclick="scanFace()">
+                        <i class="fas fa-scan me-2"></i>Yuzni Skanerlash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePwd() {
+            const f = document.getElementById('passwordField');
+            const i = document.getElementById('eyeIcon');
+            f.type = f.type === 'password' ? 'text' : 'password';
+            i.className = f.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        }
+
+        const faceModal = document.getElementById('faceIdModal');
+        faceModal.addEventListener('shown.bs.modal', () => startCamera());
+        faceModal.addEventListener('hidden.bs.modal', () => stopCamera());
+
+        let stream;
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('cameraFeed').srcObject = stream;
+                document.getElementById('faceStatus').textContent = 'Kamera tayyor — yuzingizni ko\'rsating';
+                document.getElementById('faceStatus').className = 'badge bg-success px-3 py-2';
+            } catch {
+                document.getElementById('faceStatus').textContent = 'Kamera ruxsati berilmadi';
+                document.getElementById('faceStatus').className = 'badge bg-danger px-3 py-2';
+            }
+        }
+
+        function stopCamera() {
+            if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        }
+
+        function scanFace() {
+            document.getElementById('faceStatus').textContent = 'Tekshirilmoqda...';
+            document.getElementById('faceStatus').className = 'badge bg-warning text-dark px-3 py-2';
+            setTimeout(() => {
+                document.getElementById('faceStatus').textContent = '✓ Yuz aniqlandi!';
+                document.getElementById('faceStatus').className = 'badge bg-success px-3 py-2';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

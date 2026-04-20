@@ -1,0 +1,99 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.TizimSozlama>
+@{
+    ViewData["Title"] = "Tizim Sozlamalari";
+}
+<div class="mb-4">
+    <h4 class="mb-1">Tizim Sozlamalari</h4>
+    <p class="text-muted mb-0">Umumiy tizim konfiguratsiyasi</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-university me-2 text-primary"></i>Universitet Ma'lumotlari</div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Sozlamalar" asp-action="Saqlash" method="post">
+                    <input type="hidden" name="kalit" value="university_name">
+                    <div class="mb-3">
+                        <label class="form-label">Universitet Nomi</label>
+                        <input type="text" name="qiymat" class="form-control"
+                               value="@(Model.FirstOrDefault(s => s.Kalit == "university_name")?.Qiymat ?? "")"
+                               placeholder="Masalan: Toshkent Axborot Texnologiyalari Universiteti">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-calendar me-2 text-primary"></i>Semestr Sozlamalari</div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Sozlamalar" asp-action="Saqlash" method="post">
+                    <input type="hidden" name="kalit" value="semester_start">
+                    <div class="mb-3">
+                        <label class="form-label">Semestr Boshlanishi</label>
+                        <input type="date" name="qiymat" class="form-control"
+                               value="@(Model.FirstOrDefault(s => s.Kalit == "semester_start")?.Qiymat ?? "")">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fab fa-telegram me-2" style="color:#0088cc"></i>Telegram Bot</div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Sozlamalar" asp-action="Saqlash" method="post">
+                    <input type="hidden" name="kalit" value="telegram_token">
+                    <div class="mb-3">
+                        <label class="form-label">Bot Token</label>
+                        <input type="text" name="qiymat" class="form-control"
+                               value="@(Model.FirstOrDefault(s => s.Kalit == "telegram_token")?.Qiymat ?? "")"
+                               placeholder="123456:ABC-DEF...">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-envelope me-2 text-primary"></i>Email Sozlamalari (SMTP)</div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Sozlamalar" asp-action="Saqlash" method="post">
+                    <input type="hidden" name="kalit" value="smtp_host">
+                    <div class="mb-3">
+                        <label class="form-label">SMTP Host</label>
+                        <input type="text" name="qiymat" class="form-control"
+                               value="@(Model.FirstOrDefault(s => s.Kalit == "smtp_host")?.Qiymat ?? "smtp.gmail.com")"
+                               placeholder="smtp.gmail.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save me-1"></i>Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header"><i class="fas fa-list me-2 text-primary"></i>Barcha Sozlamalar</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Kalit</th><th>Qiymat</th><th>O'zgartirilgan</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><code>@s.Kalit</code></td>
+                            <td><span class="text-muted">@(s.Qiymat ?? "—")</span></td>
+                            <td><small class="text-muted">@s.OzgartirilganVaqt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

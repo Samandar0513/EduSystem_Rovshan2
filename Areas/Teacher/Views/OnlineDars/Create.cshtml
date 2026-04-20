@@ -1,0 +1,45 @@
+﻿@model EduSystem.Models.ViewModels.OnlineDarsCreateVM
+@{
+    ViewData["Title"] = "Online Dars Qo'shish";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-video me-2 text-primary"></i>Online Dars Yaratish</div>
+            <div class="card-body">
+                <form asp-area="Teacher" asp-controller="OnlineDars" asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Fan *</label>
+                        <select asp-for="FanId" class="form-select">
+                            <option value="">Fanni tanlang</option>
+                            @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                            {
+                                <option value="@f.Id">@f.Nomi</option>
+                            }
+                        </select>
+                        <span asp-validation-for="FanId" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Dars Sarlavhasi *</label>
+                        <input asp-for="Sarlavha" class="form-control" placeholder="Masalan: Ma'lumotlar tuzilmasi — 3-dars">
+                        <span asp-validation-for="Sarlavha" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Boshlanish Vaqti *</label>
+                        <input asp-for="BoshlanishVaqti" type="datetime-local" class="form-control">
+                        <span asp-validation-for="BoshlanishVaqti" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Zoom / Google Meet Havolasi</label>
+                        <input asp-for="ZoomYakiMeetLink" class="form-control" placeholder="https://zoom.us/j/... yoki https://meet.google.com/...">
+                        <div class="form-text">Havola bo'lmasa tizim ichidagi video darsdan foydalaniladi</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Saqlash</button>
+                        <a asp-area="Teacher" asp-controller="OnlineDars" asp-action="Index" class="btn btn-outline-secondary">Bekor</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

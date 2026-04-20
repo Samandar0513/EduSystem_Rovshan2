@@ -1,0 +1,65 @@
+﻿@model EduSystem.Models.ViewModels.ChatVM
+@{
+    ViewData["Title"] = "Chat — " + Model.FullName;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card" style="height:calc(100vh - 180px);display:flex;flex-direction:column">
+            <div class="card-header d-flex align-items-center gap-3">
+                <a asp-area="Student" asp-controller="Chat" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">
+                    @Model.FullName.FirstOrDefault()
+                </div>
+                <div>
+                    <div class="fw-700">@Model.FullName</div>
+                    <div class="text-muted small">O'qituvchi</div>
+                </div>
+            </div>
+            <div id="msgs" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:#F8FAFC">
+                @foreach (var x in Model.Xabarlar)
+                {
+                    var mine = x.JonatuvchiId != Model.UserId;
+                    <div class="d-flex @(mine ? "justify-content-end" : "justify-content-start")">
+                        @if (!mine)
+                        {
+                            <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.8rem;flex-shrink:0;margin-right:8px;align-self:flex-end">
+                                @Model.FullName.FirstOrDefault()
+                            </div>
+                        }
+                        <div style="max-width:65%;padding:10px 14px;border-radius:@(mine?"18px 18px 4px 18px":"18px 18px 18px 4px");background:@(mine?"linear-gradient(135deg,#1565C0,#5E35B1)":"#fff");color:@(mine?"#fff":"#2d3748");box-shadow:0 2px 8px rgba(0,0,0,0.08)">
+                            <div style="font-size:0.875rem">@x.Matn</div>
+                            <div style="font-size:0.7rem;opacity:0.6;margin-top:4px;text-align:right">@x.Vaqt.ToString("HH:mm")</div>
+                        </div>
+                    </div>
+                }
+                @if (!Model.Xabarlar.Any())
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="fas fa-comments mb-3" style="font-size:2.5rem;opacity:0.3"></i>
+                        <p>Suhbatni boshlang. @Model.FullName ga xabar yuboring.</p>
+                    </div>
+                }
+            </div>
+            <div class="card-footer bg-white p-3">
+                <form asp-area="Student" asp-controller="Chat" asp-action="Yuborish" method="post">
+                    <input type="hidden" name="qabulluvchiId" value="@Model.UserId">
+                    <div class="d-flex gap-2">
+                        <input type="text" name="matn" class="form-control" placeholder="Xabar yozing..." required autocomplete="off" id="msgInput">
+                        <button type="submit" class="btn btn-primary px-3" style="border-radius:50%;width:44px;height:44px;padding:0;flex-shrink:0">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        const msgs = document.getElementById('msgs');
+        msgs.scrollTop = msgs.scrollHeight;
+        document.getElementById('msgInput').focus();
+    </script>
+}

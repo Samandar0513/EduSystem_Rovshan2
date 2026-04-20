@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Test Natijasi"; var foiz = (double)ViewBag.Foiz;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+        <div class="card py-5">
+            <div class="card-body">
+                <div style="width:120px;height:120px;border-radius:50%;border:8px solid @(foiz>=86?"#2E7D32":foiz>=71?"#1565C0":foiz>=56?"#E65100":"#C62828");display:flex;align-items:center;justify-content:center;margin:0 auto 24px;position:relative">
+                    <div>
+                        <div class="fw-900" style="font-size:2rem;color:@(foiz>=86?"#2E7D32":foiz>=71?"#1565C0":foiz>=56?"#E65100":"#C62828")">@foiz%</div>
+                    </div>
+                </div>
+                <h4 class="fw-800 mb-2">@(foiz >= 86 ? "A'lo!" : foiz >= 71 ? "Yaxshi!" : foiz >= 56 ? "Qoniqarli" : "Qoniqarsiz")</h4>
+                <p class="text-muted mb-4">Siz @ViewBag.Ball ball to'pladingiz (@ViewBag.MaxBall dan)</p>
+                <div class="row g-3 mb-4">
+                    <div class="col-4"><div class="p-3" style="background:#ECFDF5;border-radius:12px"><div class="fw-800 text-success" style="font-size:1.3rem">@ViewBag.Ball</div><small class="text-muted">To'plangan ball</small></div></div>
+                    <div class="col-4"><div class="p-3" style="background:#EFF6FF;border-radius:12px"><div class="fw-800 text-primary" style="font-size:1.3rem">@ViewBag.MaxBall</div><small class="text-muted">Maksimal ball</small></div></div>
+                    <div class="col-4"><div class="p-3" style="background:#FFF7ED;border-radius:12px"><div class="fw-800 text-warning" style="font-size:1.3rem">@foiz%</div><small class="text-muted">Foiz</small></div></div>
+                </div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a asp-area="Student" asp-controller="Testlar" asp-action="Index" class="btn btn-primary px-4"><i class="fas fa-arrow-left me-2"></i>Testlarga Qaytish</a>
+                    <a asp-area="Student" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary px-4">Bosh Sahifa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

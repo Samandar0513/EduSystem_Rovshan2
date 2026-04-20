@@ -1,0 +1,47 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.FaceIdLog>
+@{
+    ViewData["Title"] = "Shubhali Urinishlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Shubhali Urinishlar</h4><p class="text-muted mb-0">Face ID mos kelmaganlar</p></div>
+    <a asp-area="Admin" asp-controller="FaceID" asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Barcha loglar</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Talaba</th><th>Test</th><th>IP Manzil</th><th>Vaqt</th><th>Sabab</th></tr></thead>
+                <tbody>
+                    @foreach (var l in Model)
+                    {
+                        <tr style="background:#FEF9F9">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#C62828,#D32F2F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.8rem">
+                                        @l.Talaba?.FullName.FirstOrDefault()
+                                    </div>
+                                    <div>
+                                        <div class="fw-600" style="font-size:0.875rem">@l.Talaba?.FullName</div>
+                                        <small class="text-muted">@l.Talaba?.UserName</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><small>@(l.Test?.Nomi ?? "—")</small></td>
+                            <td><code style="font-size:0.8rem">@(l.IpManzil ?? "—")</code></td>
+                            <td><small class="text-muted">@l.Vaqt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                            <td>
+                                <span class="badge" style="background:#FEF2F2;color:#991B1B;border-radius:50px;padding:4px 10px;font-size:0.75rem">
+                                    <i class="fas fa-times me-1"></i>Mos kelmadi
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="5" class="text-center py-5 text-muted"><i class="fas fa-shield-alt text-success mb-2" style="font-size:2rem;opacity:0.5"></i><div>Shubhali urinish yo'q</div></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

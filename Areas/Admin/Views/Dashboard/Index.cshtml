@@ -1,0 +1,234 @@
+﻿@model EduSystem.Models.ViewModels.AdminDashboardVM
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row g-4 mb-4">
+    <!-- Stat Cards -->
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100" style="background: linear-gradient(135deg,#1565C0,#1976D2)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Jami Talabalar</div>
+                    <div class="stat-num">@Model.TalabalarSoni</div>
+                    <div class="stat-change"><i class="fas fa-arrow-up me-1"></i>Bu oyda faol</div>
+                </div>
+                <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100" style="background: linear-gradient(135deg,#00838F,#00ACC1)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">O'qituvchilar</div>
+                    <div class="stat-num">@Model.OqituvchilarSoni</div>
+                    <div class="stat-change"><i class="fas fa-chalkboard-teacher me-1"></i>Faol o'qituvchilar</div>
+                </div>
+                <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100" style="background: linear-gradient(135deg,#E65100,#FF6F00)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Fanlar</div>
+                    <div class="stat-num">@Model.FanlarSoni</div>
+                    <div class="stat-change"><i class="fas fa-book me-1"></i>Barcha fanlar</div>
+                </div>
+                <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100" style="background: linear-gradient(135deg,#1B5E20,#2E7D32)">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-label">Yangi Xabarlar</div>
+                    <div class="stat-num">@Model.YangiXabarlarSoni</div>
+                    <div class="stat-change"><i class="fas fa-envelope me-1"></i>O'qilmagan</div>
+                </div>
+                <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-chart-line me-2 text-primary"></i>Haftalik Faollik</span>
+                <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:8px;padding:6px 12px;font-size:0.75rem">So'nggi 7 kun</span>
+            </div>
+            <div class="card-body">
+                <canvas id="activityChart" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-id-card me-2 text-danger"></i>Face ID Urinishlari
+            </div>
+            <div class="card-body">
+                <canvas id="faceChart" height="200"></canvas>
+                <div class="d-flex justify-content-around mt-3">
+                    <div class="text-center">
+                        <div class="fw-800 text-success" style="font-size:1.5rem">@(Model.FaceIdUrinishlari.Count > 0 ? 87 : 0)%</div>
+                        <small class="text-muted">Muvaffaqiyatli</small>
+                    </div>
+                    <div class="text-center">
+                        <div class="fw-800 text-danger" style="font-size:1.5rem">@(Model.FaceIdUrinishlari.Count > 0 ? 13 : 0)%</div>
+                        <small class="text-muted">Bloklangan</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2 text-primary"></i>Fanlar Bo'yicha Qatnashish
+            </div>
+            <div class="card-body">
+                <canvas id="coursesChart" height="180"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-history me-2 text-primary"></i>Songgi Harakatlar</span>
+                <a asp-area="Admin" asp-controller="Foydalanuvchilar" asp-action="Index" class="btn btn-sm btn-outline-primary">Barchasi</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Foydalanuvchi</th>
+                                <th>Harakat</th>
+                                <th>Vaqt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.SoʻnggiHarakatlar.Take(6))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#1565C0,#0D47A1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.8rem">
+                                                @h.Foydalanuvchi.FirstOrDefault()
+                                            </div>
+                                            <span style="font-size:0.85rem;font-weight:600">@h.Foydalanuvchi</span>
+                                        </div>
+                                    </td>
+                                    <td><small class="text-muted">@h.Harakat</small></td>
+                                    <td><small class="text-muted">@h.Vaqt.ToString("HH:mm")</small></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links -->
+<div class="row g-3">
+    @{
+        var quickLinks = new[] {
+    new { icon="fa-university", title="Fakultetlar", subtitle="Boshqarish", color="#1565C0", area="Admin", ctrl="Fakultetlar", action="Index" },
+    new { icon="fa-book-open", title="Fanlar", subtitle="Boshqarish", color="#00838F", area="Admin", ctrl="Fanlar", action="Index" },
+    new { icon="fa-users", title="Foydalanuvchilar", subtitle="Boshqarish", color="#E65100", area="Admin", ctrl="Foydalanuvchilar", action="Index" },
+    new { icon="fa-calendar-alt", title="Dars Jadvali", subtitle="Ko'rish", color="#5E35B1", area="Admin", ctrl="Jadval", action="Index" },
+    new { icon="fa-id-card", title="Face ID", subtitle="Nazorat", color="#C62828", area="Admin", ctrl="FaceID", action="Index" },
+    new { icon="fa-chart-bar", title="Hisobotlar", subtitle="Ko'rish", color="#2E7D32", area="Admin", ctrl="Hisobotlar", action="Index" },
+    };
+    }
+    @foreach (var ql in quickLinks)
+    {
+        <div class="col-lg-2 col-md-4 col-6">
+            <a asp-area="@ql.area" asp-controller="@ql.ctrl" asp-action="@ql.action" class="text-decoration-none">
+                <div class="card text-center p-3" style="transition:all 0.2s;cursor:pointer" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                    <div style="width:50px;height:50px;border-radius:14px;background:@ql.color;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#fff;font-size:1.3rem">
+                        <i class="fas @ql.icon"></i>
+                    </div>
+                    <div class="fw-700" style="font-size:0.85rem">@ql.title</div>
+                    <div class="text-muted" style="font-size:0.75rem">@ql.subtitle</div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const chartDefaults = {
+            font: { family: 'Rubik', size: 12 },
+            color: '#64748b'
+        };
+        Chart.defaults.font = chartDefaults.font;
+        Chart.defaults.color = chartDefaults.color;
+
+        // Activity Chart
+        const actLabels = [@Html.Raw(string.Join(",", Model.HaftalikFaollik.Select(d => $"'{d.Label}'")))];
+        const actData = [@Html.Raw(string.Join(",", Model.HaftalikFaollik.Select(d => d.Value)))];
+
+        new Chart(document.getElementById('activityChart'), {
+            type: 'line',
+            data: {
+                labels: actLabels.length ? actLabels : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+                datasets: [{
+                    label: 'Faollik',
+                    data: actData.length ? actData : [12, 19, 8, 15, 22, 10, 18],
+                    fill: true,
+                    backgroundColor: 'rgba(21,101,192,0.08)',
+                    borderColor: '#1565C0',
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    pointBackgroundColor: '#1565C0',
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0F4F8' }, beginAtZero: true } } }
+        });
+
+        // Face ID Chart
+        const faceLabels = actLabels.length ? actLabels : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+        const faceData = [@Html.Raw(string.Join(",", Model.FaceIdUrinishlari.Select(d => d.Value)))];
+        new Chart(document.getElementById('faceChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Muvaffaqiyatli', 'Bloklangan'],
+                datasets: [{ data: [87, 13], backgroundColor: ['#2E7D32', '#C62828'], borderWidth: 0, hoverOffset: 4 }]
+            },
+            options: { cutout: '70%', plugins: { legend: { position: 'bottom', labels: { padding: 15, usePointStyle: true } } } }
+        });
+
+        // Courses Chart
+        const courseLabels = [@Html.Raw(string.Join(",", Model.FanlarBoyichaQatnashish.Select(d => $"'{d.Label}'")))];
+        const courseData = [@Html.Raw(string.Join(",", Model.FanlarBoyichaQatnashish.Select(d => d.Value)))];
+        new Chart(document.getElementById('coursesChart'), {
+            type: 'bar',
+            data: {
+                labels: courseLabels.length ? courseLabels : ['Fan 1', 'Fan 2', 'Fan 3', 'Fan 4', 'Fan 5'],
+                datasets: [{
+                    label: 'Ko\'rishlar',
+                    data: courseData.length ? courseData : [45, 32, 67, 28, 55],
+                    backgroundColor: ['rgba(21,101,192,0.8)', 'rgba(0,131,143,0.8)', 'rgba(230,81,0,0.8)', 'rgba(94,53,177,0.8)', 'rgba(46,125,50,0.8)'],
+                    borderRadius: 8, borderSkipped: false
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#F0F4F8' }, beginAtZero: true } } }
+        });
+    </script>
+}

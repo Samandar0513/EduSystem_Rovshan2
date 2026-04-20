@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Haqimizda";
+}
+<section style="background:linear-gradient(135deg,#1565C0,#5E35B1);padding:5rem 0" class="mb-5">
+    <div class="container text-center text-white">
+        <h1 class="fw-900 mb-3">EduSystem Haqida</h1>
+        <p style="font-size:1.1rem;opacity:0.85;max-width:600px;margin:auto">Zamonaviy masofaviy ta'lim texnologiyalari bilan ta'lim sifatini yangi bosqichga olib chiqamiz</p>
+    </div>
+</section>
+
+<div class="container-xxl pb-5">
+    <div class="container">
+        <div class="row g-5 align-items-center mb-5">
+            <div class="col-lg-6">
+                <h6 class="section-title bg-white px-3">Missiyamiz</h6>
+                <h2 class="mt-3">Nima Uchun EduSystem?</h2>
+                <p class="text-muted" style="line-height:1.9">EduSystem — bu universitetlar uchun maxsus ishlab chiqilgan masofaviy ta'lim axborot tizimi. Tizim talabalar, o'qituvchilar va administratorlar uchun yagona raqamli muhit yaratadi.</p>
+                <p class="text-muted" style="line-height:1.9">Face ID texnologiyasi orqali test xavfsizligi, AI tavsiyalar, online laboratoriyalar va real vaqtli muloqot imkoniyatlari bilan ta'lim jarayonini to'liq raqamlashtiradi.</p>
+                <div class="row g-3 mt-2">
+                    @foreach (var s in new[] { ("3+", "Rol"), ("Face ID", "Xavfsizlik"), ("AI", "Tavsiyalar"), ("100%", "Onlayn") })
+                    {
+                        <div class="col-6">
+                            <div class="p-3 text-center" style="background:#F8FAFC;border-radius:12px;border:1px solid #E8EDF2">
+                                <div class="fw-900 text-primary" style="font-size:1.8rem">@s.Item1</div>
+                                <small class="text-muted">@s.Item2</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div style="background:linear-gradient(135deg,#1565C0,#5E35B1);border-radius:24px;padding:2.5rem;color:#fff">
+                    <h4 class="fw-800 mb-4">Tizim Imkoniyatlari</h4>
+                    @foreach (var f in new[]{
+                    ("fa-id-card","Face ID Xavfsizlik","Test vaqtida yuz tanib olish texnologiyasi"),
+                    ("fa-video","Online Darslar","Zoom va WebRTC orqali real vaqtli video darslar"),
+                    ("fa-robot","AI Tavsiyalar","Shaxsiylashtirilgan o'rganish tavsiyalari"),
+                    ("fa-flask","Virtual Laboratoriya","Dasturlash va muhandislik online laboratoriyasi"),
+                    ("fa-chart-bar","Keng Hisobotlar","Excel va PDF formatida batafsil statistika"),
+                    ("fa-comments","Real-vaqt Chat","Talabalar va o'qituvchilar o'rtasida muloqot")
+                    })
+                    {
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                                <i class="fas @f.Item1"></i>
+                            </div>
+                            <div>
+                                <div class="fw-700" style="font-size:0.9rem">@f.Item2</div>
+                                <div style="font-size:0.8rem;opacity:0.75">@f.Item3</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-5">
+            <h6 class="section-title bg-white px-3">Jamoa</h6>
+            <h2 class="mt-3">Tizim Rollari</h2>
+        </div>
+        <div class="row g-4">
+            @foreach (var r in new[]{
+            ("fa-user-shield","Administrator","Tizimni to'liq boshqaradi. Fakultet, yo'nalish, guruh, fan va foydalanuvchilarni sozlaydi. Hisobotlar va Face ID nazoratini yuritadi.","linear-gradient(135deg,#C62828,#D32F2F)"),
+            ("fa-chalkboard-teacher","O'qituvchi","Dars materiallari yuklaydi, testlar yaratadi, topshiriqlar beradi, davomat belgilaydi va talabalar bilan muloqot qiladi.","linear-gradient(135deg,#1565C0,#1976D2)"),
+            ("fa-user-graduate","Talaba","Dars materiallarini o'rganadi, topshiriqlar bajaradi, Face ID orqali test ishlaydi, baholar va davomatini kuzatadi.","linear-gradient(135deg,#2E7D32,#43A047)")
+            })
+            {
+                <div class="col-lg-4">
+                    <div class="card text-center p-4 h-100">
+                        <div style="width:70px;height:70px;border-radius:18px;background:@r.Item4;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.8rem;color:#fff">
+                            <i class="fas @r.Item1"></i>
+                        </div>
+                        <h5 class="fw-800">@r.Item2</h5>
+                        <p class="text-muted">@r.Item3</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

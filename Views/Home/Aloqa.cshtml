@@ -1,0 +1,82 @@
+﻿@model EduSystem.Models.ViewModels.AloqaVM
+@{
+    ViewData["Title"] = "Aloqa";
+}
+
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h6 class="section-title bg-white px-3">Aloqa</h6>
+            <h2 class="mt-3">Biz Bilan Bog'laning</h2>
+            <p class="text-muted">Savollaringiz bo'lsa, quyidagi forma orqali yoki to'g'ridan-to'g'ri manzilimizga murojaat qiling</p>
+        </div>
+        <div class="row g-5">
+            <div class="col-lg-5">
+                <div class="d-flex flex-column gap-4">
+                    @foreach (var item in new[]{
+                    ("fa-map-marker-alt","Manzil","Toshkent sh., Amir Temur ko'chasi, 108-uy"),
+                    ("fa-phone-alt","Telefon","+998 71 123 45 67"),
+                    ("fa-envelope","Email","info@edusystem.uz"),
+                    ("fa-clock","Ish vaqti","Dushanba–Juma: 9:00–18:00")
+                    })
+                    {
+                        <div class="d-flex align-items-start gap-4 p-4" style="background:#F8FAFC;border-radius:16px;border:1px solid #E8EDF2">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#1565C0,#0D47A1);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:1.1rem">
+                                <i class="fas @item.Item1"></i>
+                            </div>
+                            <div>
+                                <div class="fw-700 mb-1">@item.Item2</div>
+                                <div class="text-muted">@item.Item3</div>
+                            </div>
+                        </div>
+                    }
+                    <div class="d-flex gap-3 mt-2">
+                        @foreach (var s in new[] { ("fab fa-telegram", "#0088CC"), ("fab fa-facebook-f", "#1877F2"), ("fab fa-instagram", "#E4405F"), ("fab fa-youtube", "#FF0000") })
+                        {
+                            <a href="#" style="width:44px;height:44px;border-radius:12px;background:@s.Item2;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;text-decoration:none;transition:all 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                                <i class="@s.Item1"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card p-4" style="border-radius:20px">
+                    @if (TempData["Muvaffaqiyat"] != null)
+                    {
+                        <div class="alert alert-success d-flex align-items-center gap-2 mb-4" style="border-radius:12px">
+                            <i class="fas fa-check-circle"></i><div>@TempData["Muvaffaqiyat"]</div>
+                        </div>
+                    }
+                    <h5 class="fw-800 mb-4">Xabar Yuborish</h5>
+                    <form asp-controller="Home" asp-action="Aloqa" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-600">Ismingiz *</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border:2px solid #E8EDF2;border-right:none;background:#F8FAFC;border-radius:10px 0 0 10px;color:var(--primary)"><i class="fas fa-user"></i></span>
+                                <input asp-for="Ism" class="form-control" placeholder="To'liq ismingiz" style="border:2px solid #E8EDF2;border-left:none;border-radius:0 10px 10px 0">
+                            </div>
+                            <span asp-validation-for="Ism" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-600">Email *</label>
+                            <div class="input-group">
+                                <span class="input-group-text" style="border:2px solid #E8EDF2;border-right:none;background:#F8FAFC;border-radius:10px 0 0 10px;color:var(--primary)"><i class="fas fa-envelope"></i></span>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="email@example.com" style="border:2px solid #E8EDF2;border-left:none;border-radius:0 10px 10px 0">
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-600">Xabar *</label>
+                            <textarea asp-for="Xabar" class="form-control" rows="5" placeholder="Xabaringizni yozing..." style="border:2px solid #E8EDF2;border-radius:10px;resize:none"></textarea>
+                            <span asp-validation-for="Xabar" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3" style="font-size:1rem">
+                            <i class="fas fa-paper-plane me-2"></i>Xabar Yuborish
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

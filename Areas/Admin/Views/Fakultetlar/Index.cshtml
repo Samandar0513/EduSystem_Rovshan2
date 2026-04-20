@@ -1,0 +1,85 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Fakultet>
+@{
+    ViewData["Title"] = "Fakultetlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Fakultetlar Boshqaruvi</h4>
+        <p class="text-muted mb-0">Barcha fakultetlar ro'yxati</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Fakultetlar" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Yangi Fakultet
+    </a>
+</div>
+
+<div class="row g-4">
+    @foreach (var f in Model)
+    {
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100" style="transition:all 0.2s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                <div style="height:140px;background:linear-gradient(135deg,#1565C0,#0D47A1);position:relative;overflow:hidden">
+                    @if (!string.IsNullOrEmpty(f.RasmUrl))
+                    {
+                        <img src="@f.RasmUrl" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0.6">
+                    }
+                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+                        <i class="fas fa-university text-white" style="font-size:3rem;opacity:0.7"></i>
+                    </div>
+                    <div style="position:absolute;top:12px;right:12px">
+                        <span class="badge" style="background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:50px;padding:5px 12px">
+                            @f.Yonalishlar.Count yo'nalish
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="mb-1">@f.Nomi</h5>
+                    @if (!string.IsNullOrEmpty(f.Dekani))
+                    {
+                        <p class="text-muted small mb-2"><i class="fas fa-user me-1"></i>@f.Dekani</p>
+                    }
+                    <p class="text-muted small mb-3">@(f.Tavsif ?? "Tavsif kiritilmagan")</p>
+
+                    @if (f.Yonalishlar.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            @foreach (var y in f.Yonalishlar.Take(2))
+                            {
+                                <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:50px;padding:4px 10px;font-size:0.75rem">@y.Nomi</span>
+                            }
+                            @if (f.Yonalishlar.Count > 2)
+                            {
+                                <span class="badge bg-secondary" style="border-radius:50px;padding:4px 10px;font-size:0.75rem">+@(f.Yonalishlar.Count - 2)</span>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3">
+                    <div class="d-flex gap-2">
+                        <a asp-area="Admin" asp-controller="Fakultetlar" asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-primary flex-fill">
+                            <i class="fas fa-edit me-1"></i>Tahrirlash
+                        </a>
+                        <form asp-area="Admin" asp-controller="Fakultetlar" asp-action="Delete" asp-route-id="@f.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fas fa-university text-muted mb-3" style="font-size:3rem;opacity:0.3"></i>
+                    <h5 class="text-muted">Hali fakultet qo'shilmagan</h5>
+                    <a asp-area="Admin" asp-controller="Fakultetlar" asp-action="Create" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-2"></i>Birinchi Fakultetni Qo'shish
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

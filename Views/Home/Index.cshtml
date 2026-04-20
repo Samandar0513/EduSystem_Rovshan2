@@ -1,0 +1,543 @@
+﻿@{
+    ViewData["Title"] = "Bosh sahifa";
+    var fakultetlar = ViewBag.Fakultetlar as List<EduSystem.Models.Entities.Fakultet> ?? new();
+    var fanlar = ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new();
+    var yangiliklar = ViewBag.Yangiliklar as List<EduSystem.Models.Entities.Yangilik> ?? new();
+}
+
+@section Styles {
+    <style>
+        /* HERO */
+        .hero-section {
+            background: var(--gradient);
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .hero-section::before {
+                content: '';
+                position: absolute;
+                top: -50%;
+                right: -10%;
+                width: 600px;
+                height: 600px;
+                background: rgba(255,255,255,0.06);
+                border-radius: 50%;
+            }
+
+            .hero-section::after {
+                content: '';
+                position: absolute;
+                bottom: -30%;
+                left: -5%;
+                width: 400px;
+                height: 400px;
+                background: rgba(255,255,255,0.04);
+                border-radius: 50%;
+            }
+
+        .hero-text {
+            position: relative;
+            z-index: 2;
+        }
+
+            .hero-text h5 {
+                color: rgba(255,255,255,0.85);
+                font-size: 0.9rem;
+                letter-spacing: 3px;
+                text-transform: uppercase;
+            }
+
+            .hero-text h1 {
+                color: #fff;
+                font-size: 3.5rem;
+                font-weight: 900;
+                line-height: 1.1;
+            }
+
+            .hero-text p {
+                color: rgba(255,255,255,0.8);
+                font-size: 1.1rem;
+            }
+
+        .hero-lang {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+            .hero-lang button {
+                padding: 6px 16px;
+                border-radius: 50px;
+                border: 1px solid rgba(255,255,255,0.4);
+                background: rgba(255,255,255,0.15);
+                color: #fff;
+                font-size: 0.8rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+                .hero-lang button.active, .hero-lang button:hover {
+                    background: #fff;
+                    color: var(--primary);
+                }
+
+        .hero-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+            .hero-stat .num {
+                font-size: 2.2rem;
+                font-weight: 900;
+                color: #fff;
+            }
+
+            .hero-stat .lbl {
+                color: rgba(255,255,255,0.75);
+                font-size: 0.85rem;
+            }
+
+        /* FEATURES */
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.8rem;
+        }
+
+        /* FACULTY CARD */
+        .faculty-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+            height: 100%;
+        }
+
+            .faculty-card:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--card-hover-shadow);
+            }
+
+        .faculty-img {
+            height: 160px;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        /* NEWS */
+        .news-card {
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+            height: 100%;
+        }
+
+            .news-card:hover {
+                transform: translateY(-4px);
+                box-shadow: var(--card-hover-shadow);
+            }
+
+        .news-badge {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-weight: 700;
+        }
+
+        /* STEP */
+        .step-circle {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin: 0 auto 1rem;
+        }
+    </style>
+}
+
+<!-- HERO -->
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7 hero-text animate__animated animate__fadeInLeft">
+                <div class="hero-lang">
+                    <button class="active">UZ</button>
+                    <button>RU</button>
+                    <button>EN</button>
+                </div>
+                <h5 class="mb-2">🎓 Masofaviy Ta'lim Axborot Tizimi</h5>
+                <h1>Bilim — Kelajakka<br>Kalit!</h1>
+                <p class="my-4">Zamonaviy texnologiyalar bilan qurollangan masofaviy ta'lim platformasi. Face ID xavfsizligi, online testlar, video darslar va ko'p narsalar.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg px-4" style="border-radius:12px;font-weight:700;color:var(--primary)">
+                                <i class="fa fa-tachometer-alt me-2"></i>Admin Panel
+                            </a>
+                        }
+                        else if (User.IsInRole("Teacher"))
+                        {
+                            <a asp-area="Teacher" asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg px-4" style="border-radius:12px;font-weight:700;color:var(--primary)">
+                                <i class="fa fa-chalkboard-teacher me-2"></i>Mening Paneliim
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-area="Student" asp-controller="Dashboard" asp-action="Index" class="btn btn-light btn-lg px-4" style="border-radius:12px;font-weight:700;color:var(--primary)">
+                                <i class="fa fa-user-graduate me-2"></i>Mening Paneliim
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg px-5" style="border-radius:12px;font-weight:700;color:var(--primary)">
+                            <i class="fa fa-sign-in-alt me-2"></i>Tizimga Kirish
+                        </a>
+                    }
+                    <a asp-controller="Home" asp-action="Fanlar" class="btn btn-outline-light btn-lg px-4" style="border-radius:12px;font-weight:700">
+                        <i class="fa fa-book-open me-2"></i>Fanlar Ro'yxati
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 animate__animated animate__fadeInRight">
+                <div class="hero-card">
+                    <h5 style="color:rgba(255,255,255,0.9);margin-bottom:1.5rem"><i class="fa fa-chart-line me-2"></i>Tizim Statistikasi</h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="hero-stat" style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem">
+                                <div class="num">@ViewBag.TalabalarSoni+</div>
+                                <div class="lbl">Talabalar</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-stat" style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem">
+                                <div class="num">@ViewBag.OqituvchilarSoni+</div>
+                                <div class="lbl">O'qituvchilar</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-stat" style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem">
+                                <div class="num">@ViewBag.FanlarSoni+</div>
+                                <div class="lbl">Fanlar</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="hero-stat" style="background:rgba(255,255,255,0.1);border-radius:12px;padding:1rem">
+                                <div class="num">3</div>
+                                <div class="lbl">Fakultetlar</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="container-xxl py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h6 class="section-title bg-white px-3">Tizim Imkoniyatlari</h6>
+            <h2 class="mt-3">Nima uchun EduSystem?</h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var features = new[] {
+            new { icon = "fa-id-card", title = "Face ID Xavfsizlik", desc = "Talabalar testni faqat o'z yuzi orqali boshlaydi. Firibgarlikdan to'liq himoya." },
+            new { icon = "fa-video", title = "Online Darslar", desc = "Zoom va Google Meet integratsiyasi bilan real vaqtda video darslar o'tish imkoniyati." },
+            new { icon = "fa-clipboard-check", title = "Avtomatik Baholash", desc = "Testlar tugagach natijalar avtomatik hisoblanadi va baholar qo'yiladi." },
+            new { icon = "fa-robot", title = "AI Tavsiyalar", desc = "Sun'iy intellekt talabaning faolligini tahlil qilib shaxsiy tavsiyalar beradi." },
+            new { icon = "fa-flask", title = "Virtual Laboratoriya", desc = "Dasturlash, tarmoq va muhandislik fanlar uchun online laboratoriya muhiti." },
+            new { icon = "fa-chart-bar", title = "Keng Hisobotlar", desc = "Excel va PDF formatda davomat, baholar va faollik hisobotlarini yuklab oling." },
+            new { icon = "fa-comment-dots", title = "Real-vaqt Chat", desc = "Talabalar o'qituvchilar bilan bevosita suhbatlasha oladi. Fayl almashish ham mavjud." },
+            new { icon = "fa-paper-plane", title = "Telegram Xabarlar", desc = "Muhim e'lonlar Telegram orqali avtomatik yuboriladi." }
+            };
+            }
+            @foreach (var f in features)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <div class="service-item h-100 p-4 text-center">
+                        <div class="feature-icon">
+                            <i class="fas @f.icon" style="color:var(--primary)"></i>
+                        </div>
+                        <h5>@f.title</h5>
+                        <p class="text-muted mb-0" style="font-size:0.9rem">@f.desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- FAKULTETLAR -->
+@if (fakultetlar.Any())
+{
+    <section class="container-xxl py-5" style="background:var(--bg-light);border-radius:24px;margin:0 15px">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="section-title bg-transparent px-3" style="background:var(--bg-light)!important">Fakultetlar</h6>
+                <h2 class="mt-3">Yo'nalishlar va Fakultetlar</h2>
+            </div>
+            <div class="row g-4">
+                @foreach (var fak in fakultetlar)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="faculty-card">
+                            <div class="faculty-img">
+                                @if (!string.IsNullOrEmpty(fak.RasmUrl))
+                                {
+                                    <img src="@fak.RasmUrl" alt="@fak.Nomi" style="width:100%;height:100%;object-fit:cover">
+                                }
+                                else
+                                {
+                                    <i class="fas fa-university text-white"></i>
+                                }
+                            </div>
+                            <div class="p-4">
+                                <h5>@fak.Nomi</h5>
+                                @if (!string.IsNullOrEmpty(fak.Dekani))
+                                {
+                                    <p class="text-muted small mb-2"><i class="fa fa-user me-1"></i>@fak.Dekani</p>
+                                }
+                                <p class="text-muted small">@fak.Tavsif</p>
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    @foreach (var y in fak.Yonalishlar.Take(3))
+                                    {
+                                        <span class="badge" style="background:var(--bg-light);color:var(--primary);border:1px solid rgba(21,101,192,0.2);border-radius:50px;padding:6px 14px;font-weight:600">@y.Nomi</span>
+                                    }
+                                    @if (fak.Yonalishlar.Count > 3)
+                                    {
+                                        <span class="badge bg-primary" style="border-radius:50px;padding:6px 14px">+@(fak.Yonalishlar.Count - 3)</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<!-- FANLAR -->
+@if (fanlar.Any())
+{
+    <section class="container-xxl py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="section-title bg-white px-3">Fanlar</h6>
+                <h2 class="mt-3">Mashhur Fanlar</h2>
+            </div>
+            <div class="row g-4">
+                @foreach (var fan in fanlar)
+                {
+                    <div class="col-lg-3 col-md-6">
+                        <div class="course-item d-flex flex-column">
+                            @if (!string.IsNullOrEmpty(fan.RasmUrl))
+                            {
+                                <img src="@fan.RasmUrl" alt="@fan.Nomi">
+                            }
+                            else
+                            {
+                                <div style="height:160px;background:var(--gradient);display:flex;align-items:center;justify-content:center">
+                                    <i class="fas fa-book-open text-white" style="font-size:2.5rem"></i>
+                                </div>
+                            }
+                            <div class="p-4 flex-grow-1 d-flex flex-column">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="badge" style="background:#E3F2FD;color:var(--primary);border-radius:50px;padding:5px 12px;font-weight:700">@fan.Turi</span>
+                                    <span class="badge bg-warning text-dark" style="border-radius:50px;padding:5px 12px;font-weight:700">@fan.Kredit kredit</span>
+                                </div>
+                                <h6 class="fw-800 mb-2">@fan.Nomi</h6>
+                                <p class="text-muted small flex-grow-1">@fan.Tavsif</p>
+                                <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted"><i class="fa fa-user me-1"></i>@(fan.OqituvchiUser?.FullName ?? "Belgilanmagan")</small>
+                                    </div>
+                                    <small class="text-muted"><i class="fa fa-layer-group me-1"></i>@fan.Semestr-semestr</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Fanlar" class="btn btn-outline-primary btn-lg px-5">
+                    <i class="fa fa-arrow-right me-2"></i>Barcha Fanlarni Ko'rish
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- HOW IT WORKS -->
+<section style="background:var(--gradient)" class="py-5 my-5">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <h6 style="color:rgba(255,255,255,0.7);letter-spacing:2px;text-transform:uppercase;font-size:0.85rem">Qanday ishlaydi</h6>
+            <h2 style="color:#fff">Test Boshlash Jarayoni</h2>
+        </div>
+        <div class="row g-4 text-center text-white">
+            @{
+                var steps = new[] {
+            new { n="1", icon="fa-mouse-pointer", t="Testni Tanlang", d="Fanlar bo'yicha testlar ro'yxatidan kerakli testni toping" },
+            new { n="2", icon="fa-camera", t="Kamera Ruxsati", d="Tizim kamera va joylashuv ruxsatini so'raydi" },
+            new { n="3", icon="fa-id-card", t="Face ID Tekshiruvi", d="Yuzingiz ma'lumotlar bazasidagi rasm bilan taqqoslanadi" },
+            new { n="4", icon="fa-check-circle", t="Testni Boshlang", d="Tekshiruv o'tsa test boshlanadi, jarayon davomida qayta tekshiriladi" }
+            };
+            }
+            @foreach (var s in steps)
+            {
+                <div class="col-lg-3 col-md-6">
+                    <div class="step-circle" style="background:rgba(255,255,255,0.2)">
+                        <i class="fas @s.icon"></i>
+                    </div>
+                    <h5 style="color:#fff">@s.t</h5>
+                    <p style="color:rgba(255,255,255,0.7);font-size:0.9rem">@s.d</p>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- YANGILIKLAR -->
+@if (yangiliklar.Any())
+{
+    <section class="container-xxl py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h6 class="section-title bg-white px-3">Yangiliklar</h6>
+                <h2 class="mt-3">So'nggi Yangiliklar va E'lonlar</h2>
+            </div>
+            <div class="row g-4">
+                @foreach (var y in yangiliklar)
+                {
+                    <div class="col-lg-4 col-md-6">
+                        <div class="news-card h-100">
+                            @if (!string.IsNullOrEmpty(y.RasmUrl))
+                            {
+                                <img src="@y.RasmUrl" alt="" style="width:100%;height:200px;object-fit:cover">
+                            }
+                            else
+                            {
+                                <div style="height:160px;background:linear-gradient(135deg,#E3F2FD,#BBDEFB);display:flex;align-items:center;justify-content:center">
+                                    <i class="fas fa-newspaper text-primary" style="font-size:2.5rem;opacity:0.5"></i>
+                                </div>
+                            }
+                            <div class="p-4">
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="news-badge @(y.Turi == "TizimYangilanish" ? "bg-info text-white" : y.Turi == "JadvalOzgarishi" ? "bg-warning text-dark" : "bg-primary text-white")">
+                                        @(y.Turi == "TizimYangilanish" ? "Tizim" : y.Turi == "JadvalOzgarishi" ? "Jadval" : "E'lon")
+                                    </span>
+                                    <small class="text-muted"><i class="fa fa-calendar me-1"></i>@y.YaratilganVaqt.ToString("dd MMM yyyy")</small>
+                                </div>
+                                <h6 class="fw-800">@y.Sarlavha</h6>
+                                <p class="text-muted small">@(y.Mazmun?.Length > 100 ? y.Mazmun[..100] + "..." : y.Mazmun)</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Yangiliklar" class="btn btn-outline-primary btn-lg px-5">
+                    Barcha Yangiliklar <i class="fa fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<!-- SYSTEM REQUIREMENTS -->
+<section class="container-xxl pb-5">
+    <div class="container">
+        <div class="row align-items-center g-5" style="background:var(--bg-light);border-radius:24px;padding:3rem">
+            <div class="col-lg-6">
+                <h6 class="section-title px-3" style="background:var(--bg-light)!important">Tizim Talablari</h6>
+                <h2 class="mt-3">Kerakli Texnik Talablar</h2>
+                <p class="text-muted">Tizimdan to'liq foydalanish uchun quyidagi texnik talablarga e'tibor bering:</p>
+                <div class="row g-3 mt-2">
+                    @{
+                        var reqs = new[] {
+                    new { icon = "fa-globe", t = "Brauzer", v = "Chrome 90+, Firefox 88+, Safari 14+" },
+                    new { icon = "fa-camera", t = "Kamera", v = "Face ID uchun HD veb-kamera kerak" },
+                    new { icon = "fa-wifi", t = "Internet", v = "Kamida 5 Mbps tezlik tavsiya etiladi" },
+                    new { icon = "fa-desktop", t = "Ekran", v = "1280x720 va undan yuqori" }
+                    };
+                    }
+                    @foreach (var r in reqs)
+                    {
+                        <div class="col-6">
+                            <div style="background:#fff;border-radius:12px;padding:1rem;border:1px solid rgba(21,101,192,0.1)">
+                                <i class="fas @r.icon text-primary mb-2" style="font-size:1.3rem"></i>
+                                <div class="fw-700 small">@r.t</div>
+                                <div class="text-muted" style="font-size:0.8rem">@r.v</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div style="background:var(--gradient);border-radius:20px;padding:2.5rem;color:#fff">
+                    <h4><i class="fa fa-question-circle me-2"></i>Tez-tez Beriladigan Savollar</h4>
+                    <div class="accordion mt-3" id="faqAccordion" style="--bs-accordion-bg:transparent;--bs-accordion-border-color:rgba(255,255,255,0.2)">
+                        @{
+                            var faqs = new[] {
+                        new { q="Face ID nima va qanday ishlaydi?", a="Yuz tanib olish tizimi — talaba test boshlaganda kamera orqali yuzini tekshiradi va ma'lumotlar bazasidagi rasm bilan solishtiradi." },
+                        new { q="Test paytida internet uzilsa nima bo'ladi?", a="Tizim oxirgi saqlanish nuqtasidan davom etadi. Vaqt tugamagan bo'lsa testni yakunlashingiz mumkin." },
+                        new { q="Parolimni unutsam nima qilaman?", a="'Parolni unutdim' tugmasi orqali email manzilingizga tiklash kodi yuboriladi." }
+                        };
+                        }
+                        @for (int i = 0; i < faqs.Length; i++)
+                        {
+                            <div class="accordion-item mb-2" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:10px!important">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq@i" style="background:transparent;color:#fff;font-weight:600;border-radius:10px!important">
+                                        @faqs[i].q
+                                    </button>
+                                </h2>
+                                <div id="faq@i" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body" style="color:rgba(255,255,255,0.8);padding-top:0">@faqs[i].a</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

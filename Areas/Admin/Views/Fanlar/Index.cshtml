@@ -1,0 +1,115 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Fan>
+@{
+    ViewData["Title"] = "Fanlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Fanlar Boshqaruvi</h4>
+        <p class="text-muted mb-0">Jami @Model.Count() ta fan</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Fanlar" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Yangi Fan
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fas fa-book-open me-2 text-primary"></i>Fanlar Ro'yxati</span>
+        <div class="d-flex gap-2">
+            <select class="form-select form-select-sm" style="width:auto" onchange="filterTur(this.value)">
+                <option value="">Barcha turlar</option>
+                <option value="Nazariy">Nazariy</option>
+                <option value="Amaliy">Amaliy</option>
+                <option value="Laboratoriya">Laboratoriya</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0" id="fanlarTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fan</th>
+                        <th>O'qituvchi</th>
+                        <th>Guruh</th>
+                        <th>Tur</th>
+                        <th>Kredit</th>
+                        <th>Semestr</th>
+                        <th>Materiallar</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var f in Model)
+                    {
+                        <tr data-tur="@f.Turi">
+                            <td class="text-muted">@i</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrEmpty(f.RasmUrl))
+                                    {
+                                        <img src="@f.RasmUrl" style="width:36px;height:36px;border-radius:8px;object-fit:cover">
+                                    }
+                                    else
+                                    {
+                                        <div style="width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,#1565C0,#0D47A1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.8rem">
+                                            @f.Nomi.FirstOrDefault()
+                                        </div>
+                                    }
+                                    <div>
+                                        <div class="fw-600" style="font-size:0.875rem">@f.Nomi</div>
+                                        <small class="text-muted">@(f.Kodi ?? "Kod yo'q")</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                @if (f.OqituvchiUser != null)
+                                {
+                                    <span style="font-size:0.85rem">@f.OqituvchiUser.FullName</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Belgilanmagan</span>
+                                }
+                            </td>
+                            <td><small class="text-muted">@(f.Guruh?.Nomi ?? "—")</small></td>
+                            <td>
+                                <span class="badge" style="border-radius:50px;padding:4px 10px;font-size:0.75rem;@(f.Turi=="Nazariy"?"background:#EFF6FF;color:#1565C0":f.Turi=="Amaliy"?"background:#FFF7ED;color:#C2410C":"background:#F0FDF4;color:#15803D")">
+                                    @f.Turi
+                                </span>
+                            </td>
+                            <td><span class="badge bg-warning text-dark" style="border-radius:8px">@f.Kredit</span></td>
+                            <td><span class="text-muted small">@f.Semestr-semestr</span></td>
+                            <td><span class="badge bg-secondary" style="border-radius:8px">@f.Materiallar.Count</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a asp-area="Admin" asp-controller="Fanlar" asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form asp-area="Admin" asp-controller="Fanlar" asp-action="Delete" asp-route-id="@f.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterTur(val) {
+            document.querySelectorAll('#fanlarTable tbody tr').forEach(row => {
+                row.style.display = !val || row.dataset.tur === val ? '' : 'none';
+            });
+        }
+    </script>
+}

@@ -1,0 +1,111 @@
+﻿@model EduSystem.Models.ViewModels.DavomatVM
+@{
+    ViewData["Title"] = "Davomat";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Davomat Belgilash</h4><p class="text-muted mb-0">Talabalar davomatini qayd eting</p></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Fan</label>
+                <select name="fanId" class="form-select">
+                    <option value="">Fan tanlang</option>
+                    @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                    {
+                        <option value="@f.Id" selected="@(ViewBag.FanId?.ToString() == f.Id.ToString())">@f.Nomi</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Sana</label>
+                <input type="date" name="sana" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search me-2"></i>Ko'rish</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Talabalar.Any())
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-user-check me-2 text-primary"></i>Talabalar Ro'yxati — @Model.Sana.ToString("dd MMMM yyyy")</span>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-success" onclick="selectAll(true)">Barchasini belgilash</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="selectAll(false)">Barchasini olib tashlash</button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <form asp-area="Teacher" asp-controller="Davomat" asp-action="Saqlash" method="post">
+                <input type="hidden" name="FanId" value="@Model.FanId">
+                <input type="hidden" name="Sana" value="@Model.Sana.ToString("yyyy-MM-dd")">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Talaba</th>
+                                <th class="text-center">Keldi ✓</th>
+                                <th class="text-center">Kech qoldi ⏰</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Talabalar.Count; i++)
+                            {
+                                var t = Model.Talabalar[i];
+                                <tr>
+                                    <td class="text-muted">@(i + 1)</td>
+                                    <td>
+                                        <input type="hidden" name="Talabalar[@i].TalabaId" value="@t.TalabaId">
+                                        <input type="hidden" name="Talabalar[@i].FullName" value="@t.FullName">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.8rem">
+                                                @t.FullName.FirstOrDefault()
+                                            </div>
+                                            <span class="fw-600" style="font-size:0.875rem">@t.FullName</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check d-flex justify-content-center">
+                                            <input class="form-check-input keldi-cb" type="checkbox" name="Talabalar[@i].Keldi" value="true" @(t.Keldi ? "checked" : "") style="width:20px;height:20px;cursor:pointer">
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check d-flex justify-content-center">
+                                            <input class="form-check-input" type="checkbox" name="Talabalar[@i].KechQoldi" value="true" @(t.KechQoldi ? "checked" : "") style="width:20px;height:20px;cursor:pointer">
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 border-top">
+                    <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Davomatni Saqlash</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+else if (ViewBag.FanId != null)
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-users text-muted mb-3" style="font-size:3rem;opacity:0.3"></i>
+            <h5 class="text-muted">Bu fanda talabalar yo'q</h5>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function selectAll(val) {
+            document.querySelectorAll('.keldi-cb').forEach(cb => cb.checked = val);
+        }
+    </script>
+}

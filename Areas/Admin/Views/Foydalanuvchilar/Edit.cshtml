@@ -1,0 +1,73 @@
+﻿@model EduSystem.Models.ViewModels.FoydalanuvchiEditVM
+@{
+    ViewData["Title"] = "Foydalanuvchini Tahrirlash";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-user-edit me-2 text-primary"></i>Foydalanuvchini Tahrirlash</span>
+                <a asp-area="Admin" asp-controller="Foydalanuvchilar" asp-action="Index" class="btn btn-sm btn-outline-secondary">Orqaga</a>
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="Foydalanuvchilar" asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Ism *</label>
+                            <input asp-for="Ism" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Familiya *</label>
+                            <input asp-for="Familiya" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input asp-for="Email" type="email" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Rol</label>
+                            <select asp-for="Rol" class="form-select">
+                                <option value="Student">Talaba</option>
+                                <option value="Teacher">O'qituvchi</option>
+                                <option value="Admin">Administrator</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Guruh</label>
+                            <select asp-for="GuruhId" class="form-select">
+                                <option value="">Guruh tanlang</option>
+                                @foreach (var g in ViewBag.Guruhlar as List<EduSystem.Models.Entities.Guruh> ?? new())
+                                {
+                                    <option value="@g.Id">@g.Nomi</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Telegram ID</label>
+                            <input asp-for="TelegramId" class="form-control" placeholder="@@username">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="IsBlocked" class="form-check-input" type="checkbox">
+                                <label class="form-check-label text-danger fw-600" asp-for="IsBlocked">Bloklangan</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Yangi Rasm (ixtiyoriy)</label>
+                            @if (!string.IsNullOrEmpty(Model.MavjudRasmUrl))
+                            {
+                                <div class="mb-2"><img src="@Model.MavjudRasmUrl" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #E8EDF2"></div>
+                            }
+                            <input asp-for="Rasm" type="file" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save me-2"></i>Saqlash</button>
+                        <a asp-area="Admin" asp-controller="Foydalanuvchilar" asp-action="Index" class="btn btn-outline-secondary">Bekor</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

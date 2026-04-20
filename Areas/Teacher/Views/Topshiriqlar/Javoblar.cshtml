@@ -1,0 +1,117 @@
+﻿@model EduSystem.Models.Entities.Topshiriq?
+@{
+    ViewData["Title"] = "Javoblar";
+}
+@if (Model == null)
+{
+     <div class="alert alert-danger">Topshiriq topilmadi</div>
+    return;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">@Model.Sarlavha</h4>
+        <p class="text-muted mb-0">@Model.Fan?.Nomi • Deadline: @Model.Deadline.ToString("dd.MM.yyyy HH:mm")</p>
+    </div>
+    <a asp-area="Teacher" asp-controller="Topshiriqlar" asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Orqaga</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Talaba</th><th>Yuborilgan</th><th>Fayl</th><th>Plagiat</th><th>Ball</th><th>Holat</th><th>Amallar</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var j in Model.Javoblar)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.8rem">
+                                        @j.Talaba?.FullName.FirstOrDefault()
+                                    </div>
+                                    <span class="fw-600" style="font-size:0.875rem">@j.Talaba?.FullName</span>
+                                </div>
+                            </td>
+                            <td><small class="text-muted">@j.YuborilganVaqt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(j.FaylUrl))
+                                {
+                                    <a href="@j.FaylUrl" target="_blank" class="btn btn-sm btn-outline-primary"><i class="fas fa-download me-1"></i>Fayl</a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (j.PlagiatFoizi > 0)
+                                {
+                                    <span class="badge" style="border-radius:50px;@(j.PlagiatFoizi>50?"background:#FEF2F2;color:#991B1B":"background:#ECFDF5;color:#065F46")">@j.PlagiatFoizi%</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td>
+                                @if (j.Ball.HasValue)
+                                {
+                                    <span class="fw-800" style="color:@(j.Ball>=86?"#2E7D32":j.Ball>=71?"#1565C0":j.Ball>=56?"#E65100":"#C62828")">@j.Ball/@Model.MaxBall</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Baholanmagan</span>
+                                }
+                            </td>
+                            <td>
+                                @if (j.Tekshirilgan)
+                                {
+                                    <span class="badge" style="background:#ECFDF5;color:#065F46;border-radius:50px;padding:4px 10px;font-size:0.75rem">Tekshirildi</span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#FFF7ED;color:#92400E;border-radius:50px;padding:4px 10px;font-size:0.75rem">Kutilmoqda</span>
+                                }
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#baholash@j.Id">
+                                    <i class="fas fa-star me-1"></i>Baholash
+                                </button>
+                            </td>
+                        </tr>
+                        <!-- Baholash Modal -->
+                        <div class="modal fade" id="baholash@j.Id">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content" style="border-radius:20px;border:none">
+                                    <div class="modal-header border-0"><h5 class="modal-title">Baholash — @j.Talaba?.FullName</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+                                    <div class="modal-body">
+                                        <form asp-area="Teacher" asp-controller="Topshiriqlar" asp-action="Baholash" method="post">
+                                            <input type="hidden" name="JavobId" value="@j.Id">
+                                            <div class="mb-3">
+                                                <label class="form-label">Ball (0 – @Model.MaxBall)</label>
+                                                <input type="number" name="Ball" min="0" max="@Model.MaxBall" class="form-control" value="@(j.Ball ?? 0)">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label">O'qituvchi Fikri</label>
+                                                <textarea name="Fikr" class="form-control" rows="3" placeholder="Izoh...">@j.OqituvchiFikri</textarea>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" class="btn btn-primary flex-fill">Saqlash</button>
+                                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Bekor</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (!Model.Javoblar.Any())
+                    {
+                        <tr><td colspan="7" class="text-center py-5 text-muted">Hali javob yuborilmagan</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

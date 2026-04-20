@@ -1,0 +1,18 @@
+﻿@{
+    ViewData["Title"] = "Kirish Taqiqlangan"; Layout = "_Layout";
+}
+<div class="container-xxl py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 text-center">
+                <div style="font-size:6rem;font-weight:900;background:linear-gradient(135deg,#1565C0,#5E35B1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1">403</div>
+                <h3 class="fw-800 mt-3 mb-2">Kirish Taqiqlangan</h3>
+                <p class="text-muted mb-4">Sizda bu sahifaga kirish huquqi yo'q. Agar bu xato bo'lsa, administrator bilan bog'laning.</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4"><i class="fas fa-home me-2"></i>Bosh Sahifaga</a>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary px-4"><i class="fas fa-arrow-left me-2"></i>Orqaga</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

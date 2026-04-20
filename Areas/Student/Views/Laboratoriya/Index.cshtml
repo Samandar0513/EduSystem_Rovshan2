@@ -1,0 +1,37 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.LaboratoriyaIshi>
+@{
+    ViewData["Title"] = "Laboratoriya Ishlari";
+}
+<div class="mb-4"><h4 class="mb-1">Laboratoriya Ishlari</h4></div>
+<div class="row g-4">
+    @foreach (var l in Model)
+    {
+        var javob = l.Javoblar.FirstOrDefault();
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge" style="background:#F0FDF4;color:#15803D;border-radius:50px;padding:4px 10px;font-size:0.75rem"><i class="fas fa-flask me-1"></i>Lab ishi</span>
+                        @if (javob != null)
+                        {
+                            <span class="badge @(javob.Tekshirilgan?"bg-success":"bg-warning text-dark")" style="border-radius:50px;font-size:0.75rem">@(javob.Tekshirilgan ? "Tekshirildi" : "Kutilmoqda")</span>
+                        }
+                    </div>
+                    <h6 class="fw-800 mb-1">@l.Sarlavha</h6>
+                    <p class="text-muted small mb-3">@l.Fan?.Nomi • Deadline: @l.Deadline.ToString("dd.MM.yyyy")</p>
+                    @if (javob?.Ball != null)
+                    {
+                        <div class="text-center p-2" style="background:#ECFDF5;border-radius:8px"><div class="fw-800 text-success">@javob.Ball ball</div></div>
+                    }
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 px-3">
+                    <a asp-area="Student" asp-controller="Laboratoriya" asp-action="Details" asp-route-id="@l.Id" class="btn btn-sm btn-primary w-100">Ko'rish / Topshirish</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12"><div class="card text-center py-5"><i class="fas fa-flask text-muted mb-3" style="font-size:3rem;opacity:0.3"></i><h5 class="text-muted">Laboratoriya ishi yo'q</h5></div></div>
+    }
+</div>

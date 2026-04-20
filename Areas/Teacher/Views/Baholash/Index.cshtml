@@ -1,0 +1,105 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Baho>
+@{
+    ViewData["Title"] = "Baholash";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Baholash</h4><p class="text-muted mb-0">Talabalar baholarini boshqaring</p></div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bahoQoyModal">
+        <i class="fas fa-plus me-2"></i>Baho Qo'yish
+    </button>
+</div>
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <select name="fanId" class="form-select form-select-sm" style="max-width:250px" onchange="this.form.submit()">
+                <option value="">Fan tanlang</option>
+                @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                {
+                    <option value="@f.Id" selected="@(ViewBag.FanId?.ToString() == f.Id.ToString())">@f.Nomi</option>
+                }
+            </select>
+        </form>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead><tr><th>Talaba</th><th>Fan</th><th>Turi</th><th>Ball</th><th>Foiz</th><th>Sana</th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        var foiz = b.MaxBall > 0 ? Math.Round((double)b.Ball / b.MaxBall * 100) : 0;
+                        <tr>
+                            <td><span class="fw-600" style="font-size:0.875rem">@b.Talaba?.FullName</span></td>
+                            <td><small class="text-muted">@b.Fan?.Nomi</small></td>
+                            <td><span class="badge bg-light text-dark" style="border-radius:50px;font-size:0.75rem">@b.Turi</span></td>
+                            <td><span class="fw-800" style="color:@(foiz>=86?"#2E7D32":foiz>=71?"#1565C0":foiz>=56?"#E65100":"#C62828")">@b.Ball/@b.MaxBall</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress" style="width:60px;height:6px;border-radius:3px">
+                                        <div class="progress-bar" style="width:@foiz%;background:@(foiz>=86?"#2E7D32":foiz>=71?"#1565C0":foiz>=56?"#E65100":"#C62828")"></div>
+                                    </div>
+                                    <small>@foiz%</small>
+                                </div>
+                            </td>
+                            <td><small class="text-muted">@b.Sana.ToString("dd.MM.yyyy")</small></td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-5 text-muted">Fan tanlang yoki baho yo'q</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Baho Qo'yish Modal -->
+<div class="modal fade" id="bahoQoyModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:20px;border:none">
+            <div class="modal-header border-0"><h5 class="modal-title">Baho Qo'yish</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <form asp-area="Teacher" asp-controller="Baholash" asp-action="QoyishBaho" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Talaba ID</label>
+                        <input type="text" name="TalabaId" class="form-control" placeholder="Talaba ID sini kiriting">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fan *</label>
+                        <select name="FanId" class="form-select">
+                            <option value="">Fan tanlang</option>
+                            @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                            {
+                                <option value="@f.Id">@f.Nomi</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Baho Turi</label>
+                        <select name="Turi" class="form-select">
+                            <option value="Oraliq">Oraliq nazorat</option>
+                            <option value="Yakuniy">Yakuniy nazorat</option>
+                            <option value="Topshiriq">Topshiriq</option>
+                            <option value="Test">Test</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ball (0–100)</label>
+                        <input type="number" name="Ball" min="0" max="100" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Izoh</label>
+                        <input type="text" name="Izoh" class="form-control" placeholder="Ixtiyoriy...">
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-fill">Saqlash</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Bekor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

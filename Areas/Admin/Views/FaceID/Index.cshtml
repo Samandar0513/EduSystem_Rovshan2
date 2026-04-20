@@ -1,0 +1,87 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.FaceIdLog>
+@{
+    ViewData["Title"] = "Face ID Nazorat";
+}
+<div class="mb-4">
+    <h4 class="mb-1">Face ID Nazorat Tizimi</h4>
+    <p class="text-muted mb-0">Test vaqtidagi yuz tekshiruv loglari</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1565C0,#1976D2)">
+            <div class="stat-label">Jami Urinishlar</div>
+            <div class="stat-num">@ViewBag.JamiUrinishlar</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background:linear-gradient(135deg,#2E7D32,#388E3C)">
+            <div class="stat-label">Muvaffaqiyatli</div>
+            <div class="stat-num">@ViewBag.MuvaffaqiyatliUrinishlar</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background:linear-gradient(135deg,#C62828,#D32F2F)">
+            <div class="stat-label">Bloklangan</div>
+            <div class="stat-num">@ViewBag.MuvaffaqiyatsizUrinishlar</div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <a asp-area="Admin" asp-controller="FaceID" asp-action="Index" class="btn btn-primary btn-sm">Barcha loglar</a>
+    <a asp-area="Admin" asp-controller="FaceID" asp-action="Shubhali" class="btn btn-outline-danger btn-sm">
+        <i class="fas fa-exclamation-triangle me-1"></i>Shubhali urinishlar
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr><th>Talaba</th><th>Test</th><th>Natija</th><th>IP Manzil</th><th>Qurilma</th><th>Vaqt</th><th>Sabab</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var l in Model.Take(50))
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-600" style="font-size:0.875rem">@l.Talaba?.FullName</div>
+                                <small class="text-muted">@l.Talaba?.UserName</small>
+                            </td>
+                            <td><small>@(l.Test?.Nomi ?? "—")</small></td>
+                            <td>
+                                @if (l.MosKeldi)
+                                {
+                                    <span class="badge" style="background:#ECFDF5;color:#065F46;border-radius:50px;padding:5px 12px">
+                                        <i class="fas fa-check me-1"></i>Tasdiqlandi
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#FEF2F2;color:#991B1B;border-radius:50px;padding:5px 12px">
+                                        <i class="fas fa-times me-1"></i>Bloklangan
+                                    </span>
+                                }
+                            </td>
+                            <td><code style="font-size:0.8rem">@(l.IpManzil ?? "—")</code></td>
+                            <td><small class="text-muted">@(l.Qurilma ?? "—")</small></td>
+                            <td><small class="text-muted">@l.Vaqt.ToString("dd.MM.yyyy HH:mm")</small></td>
+                            <td><small class="text-muted">@(l.Sabab ?? "—")</small></td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="fas fa-id-card text-muted mb-2" style="font-size:2rem;opacity:0.3"></i>
+                                <div class="text-muted">Log yozuvlari mavjud emas</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

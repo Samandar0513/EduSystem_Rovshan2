@@ -1,0 +1,62 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Guruh>
+@{
+    ViewData["Title"] = "Guruhlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Guruhlar Boshqaruvi</h4>
+        <p class="text-muted mb-0">Barcha guruhlar ro'yxati</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Guruhlar" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Yangi Guruh
+    </a>
+</div>
+<div class="row g-3">
+    @foreach (var g in Model)
+    {
+        <div class="col-xl-3 col-md-4 col-sm-6">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:#fff;font-weight:900;font-size:1.1rem">
+                        @g.Nomi.Replace("-", "").Substring(0, Math.Min(2, g.Nomi.Length))
+                    </div>
+                    <h6 class="fw-800 mb-1">@g.Nomi</h6>
+                    <p class="text-muted small mb-1">@g.Yonalish?.Nomi</p>
+                    <p class="text-muted small mb-2">@g.Yonalish?.Fakultet?.Nomi</p>
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:50px;padding:4px 10px;font-size:0.75rem">@g.Kurs-kurs</span>
+                        <span class="badge" style="background:#ECFDF5;color:#065F46;border-radius:50px;padding:4px 10px;font-size:0.75rem">@g.Semestr-semestr</span>
+                    </div>
+                    <div class="border-top pt-2">
+                        <div class="fw-800 text-primary" style="font-size:1.5rem">@g.Talabalar.Count</div>
+                        <small class="text-muted">Talaba</small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 px-3">
+                    <div class="d-flex gap-1">
+                        <a asp-area="Admin" asp-controller="Guruhlar" asp-action="Talabalar" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary flex-fill">
+                            <i class="fas fa-users me-1"></i>Talabalar
+                        </a>
+                        <form asp-area="Admin" asp-controller="Guruhlar" asp-action="Delete" asp-route-id="@g.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12">
+            <div class="card text-center py-5">
+                <div class="card-body">
+                    <i class="fas fa-users text-muted mb-3" style="font-size:3rem;opacity:0.3"></i>
+                    <h5 class="text-muted">Hali guruh yaratilmagan</h5>
+                    <a asp-area="Admin" asp-controller="Guruhlar" asp-action="Create" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-2"></i>Guruh Yaratish
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

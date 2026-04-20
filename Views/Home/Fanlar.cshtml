@@ -1,0 +1,48 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Fan>
+@{
+    ViewData["Title"] = "Fanlar Ro'yxati";
+}
+<section style="background:linear-gradient(135deg,#1565C0,#0D47A1);padding:4rem 0" class="mb-5">
+    <div class="container text-center text-white">
+        <h1 class="fw-900 mb-2">Fanlar Ro'yxati</h1>
+        <p style="opacity:0.85">Jami @Model.Count() ta fan mavjud</p>
+    </div>
+</section>
+<div class="container-xxl pb-5">
+    <div class="container">
+        <div class="row g-4">
+            @foreach (var f in Model)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card h-100" style="transition:all 0.2s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform=''">
+                        <div style="height:130px;overflow:hidden">
+                            @if (!string.IsNullOrEmpty(f.RasmUrl))
+                            {
+                                <img src="@f.RasmUrl" alt="" style="width:100%;height:100%;object-fit:cover">
+                            }
+                            else
+                            {
+                                <div style="width:100%;height:100%;background:linear-gradient(135deg,#1565C0,#5E35B1);display:flex;align-items:center;justify-content:center">
+                                    <i class="fas fa-book-open text-white" style="font-size:2rem;opacity:0.7"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:50px;font-size:0.7rem;padding:3px 10px">@f.Turi</span>
+                                <span class="badge bg-warning text-dark" style="border-radius:50px;font-size:0.7rem;padding:3px 10px">@f.Kredit k.</span>
+                            </div>
+                            <h6 class="fw-800 mb-1" style="font-size:0.9rem">@f.Nomi</h6>
+                            <div class="text-muted" style="font-size:0.8rem"><i class="fas fa-user me-1"></i>@(f.OqituvchiUser?.FullName ?? "—")</div>
+                            <div class="text-muted" style="font-size:0.8rem"><i class="fas fa-layer-group me-1"></i>@f.Semestr-semestr</div>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!Model.Any())
+            {
+                <div class="col-12 text-center py-5"><i class="fas fa-book text-muted" style="font-size:4rem;opacity:0.2"></i><h5 class="text-muted mt-3">Fan qo'shilmagan</h5></div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,135 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Davomat>
+@{
+    ViewData["Title"] = "Davomatim";
+    var jami = (int)ViewBag.Jami;
+    var keldi = (int)ViewBag.Keldi;
+    var kelmadi = (int)ViewBag.Kelmadi;
+    var foiz = (double)ViewBag.DavomatFoiz;
+}
+<div class="mb-4"><h4 class="mb-1">Davomatim</h4><p class="text-muted mb-0">Darsga qatnashish statistikasi</p></div>
+
+<!-- Statistika kartalar -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1565C0,#5E35B1)">
+            <div class="sl">Jami Darslar</div>
+            <div class="sn">@jami</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#2E7D32,#43A047)">
+            <div class="sl">Keldi</div>
+            <div class="sn">@keldi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#C62828,#D32F2F)">
+            <div class="sl">Kelmadi</div>
+            <div class="sn">@kelmadi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card" style="background:@(foiz>=75?"linear-gradient(135deg,#2E7D32,#43A047)":"linear-gradient(135deg,#C62828,#D32F2F)")">
+            <div class="sl">Davomat Foizi</div>
+            <div class="sn">@foiz%</div>
+        </div>
+    </div>
+</div>
+
+<!-- Davomat holati -->
+@if (jami > 0)
+{
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-chart-pie me-2 text-primary"></i>Davomat Holati</div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="fw-600">Umumiy davomat</span>
+                <span class="fw-700 @(foiz >= 75 ? "text-success" : "text-danger")">@foiz%</span>
+            </div>
+            <div class="progress mb-3" style="height:16px;border-radius:8px;background:#F0F4F8">
+                <div class="progress-bar" style="width:@foiz%;border-radius:8px;background:@(foiz>=75?"linear-gradient(135deg,#2E7D32,#43A047)":"linear-gradient(135deg,#C62828,#D32F2F)")"></div>
+            </div>
+            @if (foiz < 75)
+            {
+                <div class="alert alert-warning d-flex align-items-center gap-2" style="border-radius:12px">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>Davomatingiz <strong>75%</strong> dan past. Imtihonga qo'yilmaslik xavfi mavjud!</div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success d-flex align-items-center gap-2" style="border-radius:12px">
+                    <i class="fas fa-check-circle"></i>
+                    <div>Davomatingiz yaxshi! Davom eting.</div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Davomat jadvali -->
+<div class="card">
+    <div class="card-header"><i class="fas fa-calendar-alt me-2 text-primary"></i>Davomat Jadvali</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Sana</th>
+                        <th>Fan</th>
+                        <th>Holat</th>
+                        <th>Tur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.OrderByDescending(x => x.Sana))
+                    {
+                        <tr>
+                            <td><small class="fw-600">@d.Sana.ToString("dd MMMM yyyy")</small></td>
+                            <td><small class="text-muted">@d.Fan?.Nomi</small></td>
+                            <td>
+                                @if (d.Keldi && !d.KechQoldi)
+                                {
+                                    <span class="badge" style="background:#ECFDF5;color:#065F46;border-radius:50px;padding:4px 10px;font-size:0.75rem">
+                                        <i class="fas fa-check me-1"></i>Keldi
+                                    </span>
+                                }
+                                else if (d.KechQoldi)
+                                {
+                                    <span class="badge" style="background:#FFF7ED;color:#92400E;border-radius:50px;padding:4px 10px;font-size:0.75rem">
+                                        <i class="fas fa-clock me-1"></i>Kech qoldi
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#FEF2F2;color:#991B1B;border-radius:50px;padding:4px 10px;font-size:0.75rem">
+                                        <i class="fas fa-times me-1"></i>Kelmadi
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                @if (d.FaceIdOrqali)
+                                {
+                                    <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:50px;font-size:0.7rem"><i class="fas fa-id-card me-1"></i>Face ID</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size:0.8rem">Manual</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="fas fa-calendar text-muted mb-2" style="font-size:2rem;opacity:0.3"></i>
+                                <div>Davomat ma'lumotlari yo'q</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

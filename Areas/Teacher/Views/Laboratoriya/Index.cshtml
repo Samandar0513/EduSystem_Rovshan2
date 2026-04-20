@@ -1,0 +1,42 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.LaboratoriyaIshi>
+@{
+    ViewData["Title"] = "Laboratoriya Ishlari";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Laboratoriya Ishlari</h4><p class="text-muted mb-0">Virtual laboratoriya topshiriqlari</p></div>
+    <a asp-area="Teacher" asp-controller="Laboratoriya" asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Qo'shish</a>
+</div>
+<div class="row g-4">
+    @foreach (var l in Model)
+    {
+        var kunlar = (l.Deadline - DateTime.Now).Days;
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge" style="background:#F0FDF4;color:#15803D;border-radius:50px;padding:4px 10px;font-size:0.75rem"><i class="fas fa-flask me-1"></i>Laboratoriya</span>
+                        <span class="badge" style="border-radius:50px;padding:4px 10px;font-size:0.7rem;@(kunlar<0?"background:#FEF2F2;color:#991B1B":kunlar<=3?"background:#FFF7ED;color:#92400E":"background:#EFF6FF;color:#1565C0")">
+                            @(kunlar < 0 ? "O'tdi" : $"{kunlar} kun")
+                        </span>
+                    </div>
+                    <h6 class="fw-800 mb-1">@l.Sarlavha</h6>
+                    <p class="text-muted small mb-2">@l.Fan?.Nomi</p>
+                    <p class="text-muted small mb-3">@(l.Tavsif?.Length > 80 ? l.Tavsif[..80] + "..." : l.Tavsif)</p>
+                    <div class="d-flex justify-content-between text-center">
+                        <div><div class="fw-800 text-primary">@l.Javoblar.Count</div><small class="text-muted">Javob</small></div>
+                        <div><div class="fw-800 text-success">@l.Javoblar.Count(j => j.Tekshirilgan)</div><small class="text-muted">Tekshirildi</small></div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 px-3">
+                    <a asp-area="Teacher" asp-controller="Laboratoriya" asp-action="Javoblar" asp-route-id="@l.Id" class="btn btn-sm btn-primary w-100">
+                        <i class="fas fa-eye me-1"></i>Javoblarni Ko'rish
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12"><div class="card text-center py-5"><i class="fas fa-flask text-muted mb-3" style="font-size:3rem;opacity:0.3"></i><h5 class="text-muted">Laboratoriya ishi yo'q</h5></div></div>
+    }
+</div>

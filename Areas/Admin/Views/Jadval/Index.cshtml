@@ -1,0 +1,77 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.DarsJadvali>
+@{
+    ViewData["Title"] = "Dars Jadvali";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Dars Jadvali</h4><p class="text-muted mb-0">Semestr dars jadvali</p></div>
+    <a asp-area="Admin" asp-controller="Jadval" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Jadvalga Qo'shish
+    </a>
+</div>
+
+@{
+    var kunlar = new[] { "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba" };
+}
+
+@foreach (var kun in kunlar)
+{
+    var bugunDarslar = Model.Where(d => d.Kun == kun).OrderBy(d => d.BoshlanishVaqti).ToList();
+    if (bugunDarslar.Any())
+    {
+        <div class="card mb-3">
+            <div class="card-header d-flex align-items-center gap-3">
+                <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1565C0,#0D47A1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.85rem">
+                    @kun.Substring(0,2)
+                </div>
+                <span class="fw-700">@kun</span>
+                <span class="badge bg-primary" style="border-radius:50px">@bugunDarslar.Count dars</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr><th>Vaqt</th><th>Fan</th><th>Guruh</th><th>O'qituvchi</th><th>Xona</th><th>Tur</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in bugunDarslar)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-700" style="color:#1565C0">@d.BoshlanishVaqti.ToString(@"hh\:mm") – @d.TugashVaqti.ToString(@"hh\:mm")</div>
+                                    </td>
+                                    <td><span class="fw-600">@d.Fan?.Nomi</span></td>
+                                    <td><span class="text-muted">@d.Guruh?.Nomi</span></td>
+                                    <td><span class="text-muted small">@d.Fan?.OqituvchiUser?.FullName</span></td>
+                                    <td><span class="text-muted small">@(d.Xona ?? "—")</span></td>
+                                    <td>
+                                        <span class="badge" style="border-radius:50px;padding:4px 10px;font-size:0.75rem;@(d.Turi=="Online"?"background:#EFF6FF;color:#1565C0":"background:#F0FDF4;color:#15803D")">
+                                            @d.Turi
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <form asp-area="Admin" asp-controller="Jadval" asp-action="Delete" asp-route-id="@d.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                                            <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@if (!Model.Any())
+{
+    <div class="card text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-calendar-alt text-muted mb-3" style="font-size:3rem;opacity:0.3"></i>
+            <h5 class="text-muted">Jadval bo'sh</h5>
+            <a asp-area="Admin" asp-controller="Jadval" asp-action="Create" class="btn btn-primary mt-3">
+                <i class="fas fa-plus me-2"></i>Dars Qo'shish
+            </a>
+        </div>
+    </div>
+}

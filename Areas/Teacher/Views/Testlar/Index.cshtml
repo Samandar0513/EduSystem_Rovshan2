@@ -1,0 +1,66 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Test>
+@{
+    ViewData["Title"] = "Testlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="mb-1">Testlar</h4><p class="text-muted mb-0">Jami @Model.Count() ta test</p></div>
+    <a asp-area="Teacher" asp-controller="Testlar" asp-action="Create" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Yangi Test</a>
+</div>
+<div class="row g-4">
+    @foreach (var t in Model)
+    {
+        var holat = DateTime.Now < t.BoshlanishVaqti ? "Kutilmoqda" : DateTime.Now > t.TugashVaqti ? "Tugagan" : "Faol";
+        var holatColor = holat == "Faol" ? "background:#ECFDF5;color:#065F46" : holat == "Tugagan" ? "background:#F1F5F9;color:#475569" : "background:#FFF7ED;color:#92400E";
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="badge" style="border-radius:50px;padding:5px 12px;font-size:0.75rem;@holatColor">@holat</span>
+                        @if (t.FaceIdKerak)
+                        {
+                            <span class="badge" style="border-radius:50px;padding:5px 12px;font-size:0.75rem;background:#FEF2F2;color:#991B1B">
+                                <i class="fas fa-id-card me-1"></i>Face ID
+                            </span>
+                        }
+                    </div>
+                    <h6 class="fw-800 mb-1">@t.Nomi</h6>
+                    <p class="text-muted small mb-3">@t.Fan?.Nomi</p>
+                    <div class="row g-2 mb-3 text-center">
+                        <div class="col-4">
+                            <div class="p-2" style="background:#F8FAFC;border-radius:8px">
+                                <div class="fw-800 text-primary">@t.Savollar.Count</div>
+                                <small class="text-muted" style="font-size:0.7rem">Savol</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2" style="background:#F8FAFC;border-radius:8px">
+                                <div class="fw-800 text-warning">@t.VaqtDaqiqa</div>
+                                <small class="text-muted" style="font-size:0.7rem">Daqiqa</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2" style="background:#F8FAFC;border-radius:8px">
+                                <div class="fw-800 text-success">@t.Natijalar.Count</div>
+                                <small class="text-muted" style="font-size:0.7rem">Urinish</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column gap-1" style="font-size:0.8rem">
+                        <div class="text-muted"><i class="fas fa-play me-2 text-success"></i>@t.BoshlanishVaqti.ToString("dd.MM.yyyy HH:mm")</div>
+                        <div class="text-muted"><i class="fas fa-stop me-2 text-danger"></i>@t.TugashVaqti.ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 px-3">
+                    <div class="d-flex gap-1">
+                        <a asp-area="Teacher" asp-controller="Testlar" asp-action="Savollar" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary flex-fill">
+                            <i class="fas fa-list me-1"></i>Savollar
+                        </a>
+                        <a asp-area="Teacher" asp-controller="Testlar" asp-action="Natijalar" asp-route-id="@t.Id" class="btn btn-sm btn-outline-success flex-fill">
+                            <i class="fas fa-chart-bar me-1"></i>Natijalar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

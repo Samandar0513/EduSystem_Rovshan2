@@ -1,0 +1,54 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.DarsMateriali>
+@{
+    ViewData["Title"] = "Materiallar";
+}
+<div class="mb-4"><h4 class="mb-1">Dars Materiallari</h4><p class="text-muted mb-0">Barcha dars materiallari</p></div>
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex gap-2">
+            <select name="fanId" class="form-select form-select-sm" style="max-width:250px" onchange="this.form.submit()">
+                <option value="">Barcha fanlar</option>
+                @foreach (var f in ViewBag.Fanlar as List<EduSystem.Models.Entities.Fan> ?? new())
+                {
+                    <option value="@f.Id" selected="@(ViewBag.FanId?.ToString() == f.Id.ToString())">@f.Nomi</option>
+                }
+            </select>
+        </form>
+    </div>
+</div>
+<div class="row g-3">
+    @foreach (var m in Model)
+    {
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-start gap-3">
+                        <div style="width:48px;height:48px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;@(m.Turi=="PDF"?"background:#FEF2F2;color:#C62828":m.Turi=="Video"?"background:#EFF6FF;color:#1565C0":"background:#F0FDF4;color:#15803D")">
+                            <i class="fas @(m.Turi=="PDF"?"fa-file-pdf":m.Turi=="Video"?"fa-play-circle":"fa-file-alt")"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-700 mb-1">@m.Sarlavha</h6>
+                            <p class="text-muted small mb-1">@m.Fan?.Nomi</p>
+                            <small class="text-muted"><i class="fas fa-eye me-1"></i>@m.KorishlarSoni ko'rishlar</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 pb-3 px-3 d-flex gap-2">
+                    <a asp-area="Student" asp-controller="Materiallar" asp-action="Korish" asp-route-id="@m.Id" class="btn btn-sm btn-primary flex-fill">
+                        <i class="fas fa-eye me-1"></i>Ko'rish
+                    </a>
+                    @if (!string.IsNullOrEmpty(m.FaylUrl))
+                    {
+                        <a href="@m.FaylUrl" target="_blank" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <div class="col-12"><div class="card text-center py-5"><i class="fas fa-file-alt text-muted mb-3" style="font-size:3rem;opacity:0.3"></i><h5 class="text-muted">Material yo'q</h5></div></div>
+    }
+</div>

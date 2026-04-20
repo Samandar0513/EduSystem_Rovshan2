@@ -1,0 +1,68 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Yonalish>
+@{
+    ViewData["Title"] = "Yo'nalishlar";
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Yo'nalishlar Boshqaruvi</h4>
+        <p class="text-muted mb-0">Barcha yo'nalishlar</p>
+    </div>
+    <a asp-area="Admin" asp-controller="Yonalishlar" asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Yangi Yo'nalish
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Yo'nalish Nomi</th>
+                        <th>Kodi</th>
+                        <th>Fakultet</th>
+                        <th>Guruhlar</th>
+                        <th>Amallar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int i = 1;
+                    }
+                    @foreach (var y in Model)
+                    {
+                        <tr>
+                            <td><span class="text-muted">@i</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.85rem">
+                                        @(string.IsNullOrEmpty(y.Kodi) ? y.Nomi.FirstOrDefault().ToString().ToUpper() : y.Kodi.FirstOrDefault().ToString())
+                                    </div>
+                                    <div>
+                                        <div class="fw-600">@y.Nomi</div>
+                                        @if (!string.IsNullOrEmpty(y.Tavsif))
+                                        {
+                                            <small class="text-muted">@(y.Tavsif.Length > 40 ? y.Tavsif[..40] + "..." : y.Tavsif)</small>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:8px;padding:5px 12px;font-weight:700">@(y.Kodi ?? "—")</span></td>
+                            <td>@y.Fakultet?.Nomi</td>
+                            <td><span class="badge-pill badge bg-light text-dark">@y.Guruhlar.Count guruh</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <form asp-area="Admin" asp-controller="Yonalishlar" asp-action="Delete" asp-route-id="@y.Id" method="post" onsubmit="return confirm('O\'chirishni tasdiqlaysizmi?')">
+                                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

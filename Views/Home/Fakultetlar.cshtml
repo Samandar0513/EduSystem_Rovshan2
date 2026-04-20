@@ -1,0 +1,55 @@
+﻿@model IEnumerable<EduSystem.Models.Entities.Fakultet>
+@{
+    ViewData["Title"] = "Fakultetlar";
+}
+<section style="background:linear-gradient(135deg,#1565C0,#0D47A1);padding:4rem 0" class="mb-5">
+    <div class="container text-center text-white">
+        <h1 class="fw-900 mb-2">Fakultetlar va Yo'nalishlar</h1>
+        <p style="opacity:0.85">Universitetimizning akademik tuzilmasi</p>
+    </div>
+</section>
+<div class="container-xxl pb-5">
+    <div class="container">
+        @foreach (var f in Model)
+        {
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center gap-3 py-3">
+                    <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#1565C0,#0D47A1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                        <div class="fw-800" style="font-size:1rem">@f.Nomi</div>
+                        @if (!string.IsNullOrEmpty(f.Dekani))
+                        {
+                            <div class="text-muted small">Dekan: @f.Dekani</div>
+                        }
+                    </div>
+                    <span class="badge bg-primary ms-auto" style="border-radius:50px">@f.Yonalishlar.Count yo'nalish</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach (var y in f.Yonalishlar)
+                        {
+                            <div class="col-lg-4 col-md-6">
+                                <div class="p-3" style="background:#F8FAFC;border-radius:12px;border:1px solid #E8EDF2">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        @if (!string.IsNullOrEmpty(y.Kodi))
+                                        {
+                                            <span class="badge" style="background:#EFF6FF;color:#1565C0;border-radius:8px;font-weight:800">@y.Kodi</span>
+                                        }
+                                        <span class="fw-700" style="font-size:0.875rem">@y.Nomi</span>
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(y.Tavsif))
+                                    {
+                                        <small class="text-muted">@y.Tavsif</small>
+                                    }
+                                    <div class="mt-1"><small class="text-muted"><i class="fas fa-users me-1"></i>@y.Guruhlar.Count guruh</small></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,77 @@
+﻿@model EduSystem.Models.Entities.ApplicationUser
+@{
+    ViewData["Title"] = "Talaba Profili";
+}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center p-4">
+            @if (!string.IsNullOrEmpty(Model.RasmUrl))
+            {
+                <img src="@Model.RasmUrl" style="width:100px;height:100px;border-radius:50%;object-fit:cover;margin:0 auto 16px;border:4px solid #EFF6FF">
+            }
+            else
+            {
+                <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00ACC1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:2rem;margin:0 auto 16px">
+                    @Model.FullName.FirstOrDefault()
+                </div>
+            }
+            <h5 class="fw-800">@Model.FullName</h5>
+            <p class="text-muted">@Model.Guruh?.Nomi</p>
+            <div class="d-flex flex-column gap-2 mt-2">
+                <a asp-area="Teacher" asp-controller="Chat" asp-action="Suhbat" asp-route-userId="@Model.Id" class="btn btn-primary btn-sm">
+                    <i class="fas fa-comments me-2"></i>Chat
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header"><i class="fas fa-star me-2 text-primary"></i>Baholar</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Fan</th><th>Turi</th><th>Ball</th><th>Sana</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in ViewBag.Baholar as List<EduSystem.Models.Entities.Baho> ?? new())
+                            {
+                                <tr>
+                                    <td style="font-size:0.875rem">@b.Fan?.Nomi</td>
+                                    <td><span class="badge bg-light text-dark" style="border-radius:50px;font-size:0.75rem">@b.Turi</span></td>
+                                    <td><span class="fw-700" style="color:@(b.Ball>=86?"#2E7D32":b.Ball>=71?"#1565C0":"#C62828")">@b.Ball/@b.MaxBall</span></td>
+                                    <td><small class="text-muted">@b.Sana.ToString("dd.MM.yyyy")</small></td>
+                                </tr>
+                            }
+                            @if (!(ViewBag.Baholar as List<EduSystem.Models.Entities.Baho> ?? new()).Any())
+                            {
+                                <tr><td colspan="4" class="text-center py-3 text-muted">Baho yo'q</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-user-check me-2 text-primary"></i>Davomat</div>
+            <div class="card-body">
+                @{
+                    var davomatlar = ViewBag.Davomatlar as List<EduSystem.Models.Entities.Davomat> ?? new();
+                    var keldi = davomatlar.Count(d => d.Keldi);
+                    var jami = davomatlar.Count;
+                    var foiz = jami > 0 ? Math.Round((double)keldi / jami * 100) : 0;
+                }
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Davomat foizi</small>
+                    <small class="fw-700 @(foiz >= 75 ? "text-success" : "text-danger")">@foiz%</small>
+                </div>
+                <div class="progress mb-3" style="height:10px;border-radius:5px">
+                    <div class="progress-bar @(foiz >= 75 ? "bg-success" : "bg-danger")" style="width:@foiz%"></div>
+                </div>
+                <div class="d-flex gap-3 text-center">
+                    <div><div class="fw-800 text-success">@keldi</div><small class="text-muted">Keldi</small></div>
+                    <div><div class="fw-800 text-danger">@(jami - keldi)</div><small class="text-muted">Kelmadi</small></div>
+                    <div><div class="fw-800 text-warning">@davomatlar.Count(d => d.KechQoldi)</div><small class="text-muted">Kech qoldi</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

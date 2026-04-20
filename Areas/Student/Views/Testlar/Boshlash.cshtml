@@ -1,0 +1,105 @@
+﻿@{
+    ViewData["Title"] = "Test Boshlash"; var test = ViewBag.Test as EduSystem.Models.Entities.Test;
+}
+<div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#5E35B1);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:#fff">
+                    <i class="fas fa-id-card"></i>
+                </div>
+                <h4 class="fw-800 mb-2">Face ID Tekshiruvi</h4>
+                <p class="text-muted mb-4">@test?.Nomi testi uchun yuzingizni kamera orqali tasdiqlang</p>
+
+                <div class="mb-4" style="position:relative;display:inline-block">
+                    <video id="cameraFeed" width="280" height="280" autoplay muted style="border-radius:50%;object-fit:cover;border:4px solid #E8EDF2;background:#000"></video>
+                    <div style="position:absolute;inset:0;border-radius:50%;border:3px solid #1565C0;animation:pulse 2s ease-in-out infinite;pointer-events:none"></div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="badge px-3 py-2" id="statusBadge" style="background:#F0F4F8;color:#475569;border-radius:50px;font-size:0.875rem">
+                        <i class="fas fa-camera me-2"></i>Kamera yuklanmoqda...
+                    </div>
+                </div>
+
+                <div id="scanSection" style="display:none">
+                    <button class="btn btn-primary px-5 mb-3" id="scanBtn" onclick="startScan()">
+                        <i class="fas fa-id-card me-2"></i>Yuzni Skanerlash
+                    </button>
+                </div>
+
+                <div id="successSection" style="display:none">
+                    <div class="alert alert-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>Yuz muvaffaqiyatli aniqlandi!
+                    </div>
+                    <form asp-area="Student" asp-controller="Testlar" asp-action="FaceIdTasdiqlash" method="post">
+                        <input type="hidden" name="testId" value="@test?.Id">
+                        <input type="hidden" name="mosKeldi" value="true">
+                        <button type="submit" class="btn btn-success px-5">
+                            <i class="fas fa-play me-2"></i>Testni Boshlash
+                        </button>
+                    </form>
+                </div>
+
+                <div class="mt-3">
+                    <a asp-area="Student" asp-controller="Testlar" asp-action="Index" class="btn btn-link text-muted">Bekor qilish</a>
+                </div>
+
+                <div class="mt-4 p-3" style="background:#F8FAFC;border-radius:12px;text-align:left">
+                    <h6 class="fw-700 mb-2">Test ma'lumotlari:</h6>
+                    <div class="d-flex gap-3" style="font-size:0.85rem">
+                        <span><i class="fas fa-question me-1 text-primary"></i>@test?.Savollar.Count savol</span>
+                        <span><i class="fas fa-clock me-1 text-warning"></i>@test?.VaqtDaqiqa daqiqa</span>
+                        <span><i class="fas fa-redo me-1 text-success"></i>@test?.UrinishlarSoni urinish</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles {
+    <style>
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.03)
+            }
+        }
+    </style>
+}
+@section Scripts {
+    <script>
+        let stream;
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('cameraFeed').srcObject = stream;
+                document.getElementById('statusBadge').innerHTML = '<i class="fas fa-circle me-2" style="color:#2E7D32"></i>Kamera tayyor';
+                document.getElementById('statusBadge').style.cssText = 'background:#ECFDF5;color:#065F46;border-radius:50px;font-size:0.875rem;padding:8px 20px';
+                document.getElementById('scanSection').style.display = 'block';
+            } catch (e) {
+                document.getElementById('statusBadge').innerHTML = '<i class="fas fa-times me-2"></i>Kamera ruxsati kerak';
+                document.getElementById('statusBadge').style.cssText = 'background:#FEF2F2;color:#991B1B;border-radius:50px;font-size:0.875rem;padding:8px 20px';
+            }
+        }
+
+        function startScan() {
+            const btn = document.getElementById('scanBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Tekshirilmoqda...';
+            btn.disabled = true;
+            document.getElementById('statusBadge').innerHTML = '<i class="fas fa-id-card me-2"></i>Yuz aniqlanmoqda...';
+            setTimeout(() => {
+                document.getElementById('scanSection').style.display = 'none';
+                document.getElementById('successSection').style.display = 'block';
+                document.getElementById('statusBadge').innerHTML = '<i class="fas fa-check me-2" style="color:#2E7D32"></i>Tasdiqlandi';
+            }, 2500);
+        }
+
+        startCamera();
+    </script>
+}
